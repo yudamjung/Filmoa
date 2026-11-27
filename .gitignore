@@ -20,3 +20,10 @@ out/
 .env
 .env.*
 !.env.example
+
+# Docs
+AGENTS.md
+CLAUDE.md
+
+# OS
+.DS_Store
