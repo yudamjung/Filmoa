@@ -1,0 +1,57 @@
+package com.filmoa.data;
+
+import com.filmoa.model.Movie;
+import com.filmoa.model.Platform;
+import com.filmoa.model.Viewing;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SampleMovieRepositoryTest {
+
+    private final SampleMovieRepository repository = new SampleMovieRepository();
+
+    @Test
+    void summaryComesFromLatestViewing() {
+        Movie inception = repository.findById(1).orElseThrow();
+        assertEquals(LocalDate.of(2026, 11, 20), inception.lastWatchedOn());
+        assertEquals(3.5, inception.rating());
+        assertEquals(2, inception.watchCount());
+        assertEquals(Set.of(Platform.NETFLIX, Platform.THEATER), inception.platforms());
+    }
+
+    @Test
+    void viewingsAreNewestFirst() {
+        List<Viewing> list = repository.findViewings(1);
+        assertEquals(LocalDate.of(2026, 11, 20), list.get(0).watchedOn());
+        assertEquals(LocalDate.of(2025, 8, 14), list.get(1).watchedOn());
+    }
+
+    @Test
+    void deletingViewingRecomputesRepresentativeRating() {
+        long latest = repository.findViewings(1).getFirst().id();
+        repository.deleteViewing(latest);
+        Movie inception = repository.findById(1).orElseThrow();
+        assertEquals(4.5, inception.rating());
+        assertEquals(1, inception.watchCount());
+    }
+
+    @Test
+    void lastViewingCannotBeDeletedAlone() {
+        long only = repository.findViewings(9).getFirst().id();
+        assertThrows(IllegalStateException.class, () -> repository.deleteViewing(only));
+    }
+
+    @Test
+    void deletingMovieRemovesItsViewings() {
+        repository.delete(1);
+        assertTrue(repository.findById(1).isEmpty());
+        assertTrue(repository.findAllViewings().stream().noneMatch(v -> v.movieId() == 1));
+    }
+}
