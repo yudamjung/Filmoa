@@ -29,13 +29,15 @@ import static com.filmoa.model.Platform.WATCHA;
 public class SampleMovieRepository implements MovieRepository {
 
     /**
-     * 샘플에는 실제 TMDB poster_path가 없어서 포스터 자리 색으로 보이도록 표시만 해 둔다.
+     * 샘플에는 처음에 실제 TMDB poster_path가 없어서 포스터 자리 색으로 보이도록 표시만 해 둔다.
      * PosterLoader는 TMDB 형식("/xxxx.jpg")이 아닌 경로는 내려받지 않는다.
+     * TMDB 키가 있으면 SamplePosterResolver가 제목·연도로 찾아 applyTmdb()로 실제 경로를 채운다.
      */
-    private static final String SAMPLE_POSTER = "sample";
+    public static final String SAMPLE_POSTER = "sample";
 
     /** 작품 자체 정보(관람과 무관한 부분). */
-    private record MovieInfo(long id, String title, Integer releaseYear, List<String> genres, String posterPath) {
+    private record MovieInfo(long id, Long tmdbId, String title, Integer releaseYear, List<String> genres,
+                             String posterPath) {
     }
 
     private final Map<Long, MovieInfo> movies = new LinkedHashMap<>();
@@ -99,7 +101,13 @@ public class SampleMovieRepository implements MovieRepository {
     }
 
     private void movie(long id, String title, Integer year, List<String> genres, String posterPath) {
-        movies.put(id, new MovieInfo(id, title, year, genres, posterPath));
+        movies.put(id, new MovieInfo(id, null, title, year, genres, posterPath));
+    }
+
+    /** TMDB에서 찾은 ID·poster_path를 작품에 붙인다(데모 데이터용). 없는 작품이면 무시한다. */
+    public void applyTmdb(long movieId, long tmdbId, String posterPath) {
+        movies.computeIfPresent(movieId, (id, info) ->
+                new MovieInfo(id, tmdbId, info.title(), info.releaseYear(), info.genres(), posterPath));
     }
 
     private void view(long movieId, String date, Platform platform, Double rating, String oneLiner, String review) {
@@ -119,7 +127,7 @@ public class SampleMovieRepository implements MovieRepository {
         Viewing latest = list.getFirst();
         Set<Platform> platforms = EnumSet.noneOf(Platform.class);
         list.forEach(v -> platforms.add(v.platform()));
-        return new Movie(info.id(), null, info.title(), info.releaseYear(), info.genres(), latest.watchedOn(),
+        return new Movie(info.id(), info.tmdbId(), info.title(), info.releaseYear(), info.genres(), latest.watchedOn(),
                 latest.rating(), platforms, list.size(), info.posterPath());
     }
 

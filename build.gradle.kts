@@ -18,6 +18,7 @@ java {
 dependencies {
     implementation("com.formdev:flatlaf:3.8")
     implementation("com.formdev:flatlaf-extras:3.8") // FlatSVGIcon (Figma에서 받은 SVG 아이콘)
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.21.5") // TMDB API JSON 응답 파싱
     // TODO(MySQL): 백엔드 연동 시 JDBC 드라이버 추가
     // runtimeOnly("com.mysql:mysql-connector-j:<version>")
 

@@ -81,6 +81,12 @@ public class MainFrame extends JFrame {
         });
     }
 
+    /** 저장소 내용이 화면 밖에서 바뀌었을 때(예: 데모 포스터를 TMDB에서 받아 옴) 목록과 통계를 다시 그린다. */
+    public void reloadMovies() {
+        myMovies.reload();
+        statsPanel.refresh();
+    }
+
     private JComponent buildHeader() {
         JPanel header = new JPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.X_AXIS));

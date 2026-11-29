@@ -54,4 +54,13 @@ class SampleMovieRepositoryTest {
         assertTrue(repository.findById(1).isEmpty());
         assertTrue(repository.findAllViewings().stream().noneMatch(v -> v.movieId() == 1));
     }
+
+    @Test
+    void applyTmdbReplacesSamplePoster() {
+        assertEquals(SampleMovieRepository.SAMPLE_POSTER, repository.findById(1).orElseThrow().posterPath());
+        repository.applyTmdb(1, 27205, "/inception.jpg");
+        Movie inception = repository.findById(1).orElseThrow();
+        assertEquals(27205L, inception.tmdbId());
+        assertEquals("/inception.jpg", inception.posterPath());
+    }
 }

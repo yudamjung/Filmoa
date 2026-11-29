@@ -4,6 +4,8 @@ import com.filmoa.config.AppConfig;
 import com.filmoa.data.DataAccessException;
 import com.filmoa.data.MovieRepository;
 import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.tmdb.SamplePosterResolver;
+import com.filmoa.tmdb.TmdbClient;
 import com.filmoa.ui.component.Popups;
 import com.filmoa.ui.main.MainFrame;
 import com.filmoa.ui.theme.FilmoaFonts;
@@ -51,7 +53,8 @@ public final class App {
         setupLookAndFeel();
 
         // TODO(MySQL): config.hasDatabase()이면 new JdbcMovieRepository(config.dbUrl(), config.dbUser(), config.dbPassword())를 쓴다.
-        // TODO(TMDB): S02 검색 화면에 config.tmdbApiKey()·config.tmdbLanguage()를 넘긴다. 키가 없으면 검색 대신 직접 입력만 허용.
+        // TODO(TMDB): S02 검색 화면에 tmdb(TmdbClient.searchMovies)를 넘긴다. 키가 없으면 검색 대신 직접 입력만 허용.
+        TmdbClient tmdb = config.tmdbApiKey().map(key -> new TmdbClient(key, config.tmdbLanguage())).orElse(null);
         MovieRepository repository;
         try {
             if (options.contains("--simulate-db-error")) {
@@ -68,7 +71,14 @@ public final class App {
         }
 
         MovieRepository ready = repository;
-        SwingUtilities.invokeLater(() -> new MainFrame(ready).setVisible(true));
+        SwingUtilities.invokeLater(() -> {
+            MainFrame frame = new MainFrame(ready);
+            frame.setVisible(true);
+            // 데모 데이터는 poster_path가 없으므로 TMDB 키가 있으면 제목·연도로 찾아 실제 포스터를 붙인다.
+            if (tmdb != null && ready instanceof SampleMovieRepository sample) {
+                SamplePosterResolver.resolveInBackground(sample, tmdb, frame::reloadMovies);
+            }
+        });
     }
 
     private static void setupLookAndFeel() {

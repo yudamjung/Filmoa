@@ -3,6 +3,17 @@
 내가 본 영화, 나만의 필모그래피. Java Swing(FlatLaf) 데스크톱 앱입니다.
 포스터는 TMDB에서 받아오고, 기록은 MySQL에 저장합니다(백엔드 연동 예정).
 
+## 시작하기
+
+```bash
+git clone https://github.com/yudamjung/JAVA_Final_Project.git
+cd JAVA_Final_Project
+cp .env.example .env   # TMDB 키 등 값 채우기 (아래 "키·접속 정보 넣기" 참고)
+./gradlew run
+```
+
+`.env`가 없거나 TMDB 키가 비어 있어도 실행됩니다. 이때 샘플 영화 포스터는 색 칸으로 보입니다.
+
 ## 실행
 
 JDK 25가 필요합니다. Gradle은 래퍼(`./gradlew`)를 쓰므로 따로 설치하지 않아도 됩니다.
@@ -23,7 +34,8 @@ src/main/java/com/filmoa
 ├── model/                   Movie, Viewing(관람 한 건), Platform, SortOrder, MovieFilter,
 │                            MovieQuery(검색·필터·정렬), StatsQuery(연도별 통계)
 ├── data/                    MovieRepository(인터페이스), SampleMovieRepository(화면 확인용), DataAccessException
-├── tmdb/PosterLoader.java   TMDB 이미지 CDN에서 포스터 비동기 로딩·캐시
+├── tmdb/                    TmdbClient(영화 검색), PosterLoader(포스터 이미지 비동기 로딩·캐시),
+│                            SamplePosterResolver(샘플 영화의 실제 포스터를 TMDB에서 찾아 붙임)
 └── ui
     ├── theme/               Figma 디자인 시스템 토큰(색·글꼴·아이콘)
     ├── component/           Button, Chip, SegmentedControl, SearchField, MovieCard, PosterView, StarRating,
@@ -56,7 +68,7 @@ cp .env.example .env   # 그다음 .env를 열어 값을 채웁니다
 
 | 이름                                      | 내용                                                                |
 | --------------------------------------- | ----------------------------------------------------------------- |
-| `TMDB_API_KEY`                          |                                                                   |
+| `TMDB_API_KEY`                          | TMDB API 키(v3) 또는 읽기 토큰(v4). themoviedb.org/settings/api에서 발급     |
 | `TMDB_LANGUAGE`                         | 검색 결과 언어(기본 `ko-KR`)                                              |
 | `FILMOA_DB_URL`                         | 예: `jdbc:mysql://localhost:3306/filmoa?serverTimezone=Asia/Seoul` |
 | `FILMOA_DB_USER` / `FILMOA_DB_PASSWORD` | MySQL 계정                                                          |
