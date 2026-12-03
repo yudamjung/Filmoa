@@ -32,6 +32,7 @@ public class SearchField extends RoundedPanel {
         super(null, 9, BG_CONTROL);
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
         setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+        setAlignmentY(CENTER_ALIGNMENT); // 지우기 버튼이 나타나도 정렬이 바뀌지 않게 고정
 
         field.setFont(FilmoaFonts.body());
         field.setForeground(TEXT_PRIMARY);
