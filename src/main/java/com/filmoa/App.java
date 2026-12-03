@@ -84,7 +84,7 @@ public final class App {
         SwingUtilities.invokeLater(() -> {
             MainFrame frame = new MainFrame(ready);
             frame.setVisible(true);
-            // 데모 데이터는 poster_path가 없으므로 TMDB 키가 있으면 제목·연도로 찾아 실제 포스터를 붙인다.
+            // 데모 데이터는 poster_path가 없으므로 TMDB 키가 있으면 제목·연도로 찾아 실제 포스터와 장르를 붙인다.
             if (tmdb != null && ready instanceof SampleMovieRepository sample) {
                 SamplePosterResolver.resolveInBackground(sample, tmdb, frame::reloadMovies);
             }

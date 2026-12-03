@@ -33,7 +33,7 @@ public class SampleMovieRepository implements MovieRepository {
     /**
      * 샘플에는 처음에 실제 TMDB poster_path가 없어서 포스터 자리 색으로 보이도록 표시만 해 둔다.
      * PosterLoader는 TMDB 형식("/xxxx.jpg")이 아닌 경로는 내려받지 않는다.
-     * TMDB 키가 있으면 SamplePosterResolver가 제목·연도로 찾아 applyTmdb()로 실제 경로를 채운다.
+     * TMDB 키가 있으면 SamplePosterResolver가 제목·연도로 찾아 applyTmdb()로 실제 경로와 장르를 채운다.
      */
     public static final String SAMPLE_POSTER = "sample";
 
@@ -106,10 +106,15 @@ public class SampleMovieRepository implements MovieRepository {
         movies.put(id, new MovieInfo(id, null, title, year, genres, posterPath));
     }
 
-    /** TMDB에서 찾은 ID·poster_path를 작품에 붙인다(데모 데이터용). 없는 작품이면 무시한다. */
-    public void applyTmdb(long movieId, long tmdbId, String posterPath) {
+    /**
+     * TMDB에서 찾은 ID·poster_path·장르를 작품에 붙인다(데모 데이터용). 없는 작품이면 무시한다.
+     * 장르가 비어 있으면 샘플 장르를 유지하고, 포스터 없음을 보여 주는 작품(null)은 그대로 둔다.
+     */
+    public void applyTmdb(long movieId, long tmdbId, String posterPath, List<String> genres) {
         movies.computeIfPresent(movieId, (id, info) ->
-                new MovieInfo(id, tmdbId, info.title(), info.releaseYear(), info.genres(), posterPath));
+                new MovieInfo(id, tmdbId, info.title(), info.releaseYear(),
+                        genres.isEmpty() ? info.genres() : List.copyOf(genres),
+                        info.posterPath() == null ? null : posterPath));
     }
 
     private void view(long movieId, String date, Platform platform, Double rating, String oneLiner, String review) {

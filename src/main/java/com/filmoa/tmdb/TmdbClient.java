@@ -12,7 +12,9 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -58,6 +60,11 @@ public final class TmdbClient {
         return match;
     }
 
+    /** 영화 장르 목록(장르 ID → 요청 언어의 이름). */
+    public Map<Integer, String> fetchGenres() throws IOException, InterruptedException {
+        return parseGenres(get("/genre/movie/list?language=" + encode(language)));
+    }
+
     private static Optional<TmdbMovie> firstWithPoster(List<TmdbMovie> results) {
         return results.stream().filter(TmdbMovie::hasPoster).findFirst();
     }
@@ -87,9 +94,20 @@ public final class TmdbClient {
             String releaseDate = node.path("release_date").asText("");
             Integer year = releaseDate.length() >= 4 ? Integer.valueOf(releaseDate.substring(0, 4)) : null;
             String poster = node.path("poster_path").isTextual() ? node.path("poster_path").asText() : null;
-            movies.add(new TmdbMovie(node.path("id").asLong(), node.path("title").asText(""), year, poster));
+            List<Integer> genreIds = new ArrayList<>();
+            node.path("genre_ids").forEach(id -> genreIds.add(id.asInt()));
+            movies.add(new TmdbMovie(node.path("id").asLong(), node.path("title").asText(""), year, poster,
+                    genreIds));
         }
         return movies;
+    }
+
+    static Map<Integer, String> parseGenres(String body) throws IOException {
+        Map<Integer, String> genres = new HashMap<>();
+        for (JsonNode node : JSON.readTree(body).path("genres")) {
+            genres.put(node.path("id").asInt(), node.path("name").asText(""));
+        }
+        return genres;
     }
 
     private static String encode(String value) {

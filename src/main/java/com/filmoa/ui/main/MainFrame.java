@@ -108,6 +108,14 @@ public class MainFrame extends JFrame {
         segmented.setOnChange(this::showView);
         searchField.setOnSearch(myMovies::search);
 
+        // 통계에서 검색창을 숨겨도 자리는 남겨 헤더가 다시 배치되지 않게 한다.
+        JPanel searchSlot = new JPanel(new BorderLayout());
+        searchSlot.setOpaque(false);
+        searchSlot.setMinimumSize(searchField.getMinimumSize());
+        searchSlot.setPreferredSize(searchField.getPreferredSize());
+        searchSlot.setMaximumSize(searchField.getMaximumSize());
+        searchSlot.add(searchField);
+
         FilmoaButton add = new FilmoaButton("기록 추가", FilmoaButton.Kind.PRIMARY, FilmoaIcons.plus(), null);
         add.addActionListener(e -> openAddRecord());
 
@@ -115,7 +123,7 @@ public class MainFrame extends JFrame {
         header.add(Box.createHorizontalStrut(16));
         header.add(segmented);
         header.add(Box.createHorizontalStrut(16));
-        header.add(searchField);
+        header.add(searchSlot);
         header.add(Box.createHorizontalGlue());
         header.add(Box.createHorizontalStrut(16));
         header.add(add);
