@@ -125,6 +125,10 @@ public class MyMoviesPanel extends JPanel {
     public void reload() {
         // TODO(MySQL): DB 조회는 SwingWorker로 옮겨 EDT를 막지 않게 하고, 실패하면 오류 배너를 보여 준다.
         allMovies = repository.findAll();
+        // 장르가 TMDB 값으로 바뀌어 선택한 장르가 없어졌으면 장르 필터를 푼다.
+        if (filter.genre() != null && !MovieQuery.countByGenre(allMovies).containsKey(filter.genre())) {
+            filter = filter.withGenre(null);
+        }
         refresh();
     }
 

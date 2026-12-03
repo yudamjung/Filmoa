@@ -35,7 +35,7 @@ src/main/java/com/filmoa
 │                            MovieQuery(검색·필터·정렬), StatsQuery(연도별 통계)
 ├── data/                    MovieRepository(인터페이스), SampleMovieRepository(화면 확인용), DataAccessException
 ├── tmdb/                    TmdbClient(영화 검색), PosterLoader(포스터 이미지 비동기 로딩·캐시),
-│                            SamplePosterResolver(샘플 영화의 실제 포스터를 TMDB에서 찾아 붙임)
+│                            SamplePosterResolver(샘플 영화의 실제 포스터와 장르를 TMDB에서 찾아 붙임)
 └── ui
     ├── theme/               Figma 디자인 시스템 토큰(색·글꼴·아이콘)
     ├── component/           Button, Chip, SegmentedControl, SearchField, MovieCard, PosterView, StarRating,
