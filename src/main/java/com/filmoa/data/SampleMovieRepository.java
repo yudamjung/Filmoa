@@ -20,7 +20,9 @@ import static com.filmoa.model.Platform.NETFLIX;
 import static com.filmoa.model.Platform.THEATER;
 import static com.filmoa.model.Platform.TVING;
 import static com.filmoa.model.Platform.WATCHA;
-
+import com.filmoa.model.MovieDraft;
+import com.filmoa.model.RecordValidator;
+import com.filmoa.model.ViewingDraft;
 /**
  * 프론트 화면 확인용 메모리 저장소. Figma 와이어프레임의 12편과 관람 기록을 담았다.
  * 관람 기록이 원본이고, 작품 요약(최근 관람일·대표 별점·플랫폼·관람 수)은 관람에서 계산한다.
@@ -166,4 +168,69 @@ public class SampleMovieRepository implements MovieRepository {
         }
         viewings.remove(target);
     }
+    
+    @Override
+    public List<String> allGenres() {
+        return List.of("액션", "모험", "애니메이션", "코미디", "범죄",
+                "다큐멘터리", "드라마", "가족", "판타지", "역사",
+                "공포", "음악", "미스터리", "로맨스", "SF",
+                "TV 영화", "스릴러", "전쟁", "서부");
+    }
+
+    @Override
+    public long saveNew(MovieDraft movie, ViewingDraft firstViewing) {
+        long newId = movies.keySet().stream().mapToLong(Long::longValue).max().orElse(0L) + 1;
+        movies.put(newId, new MovieInfo(newId, movie.tmdbId(), movie.title(),
+                movie.releaseYear(), movie.genres(), movie.posterPath()));
+        addViewing(newId, firstViewing);
+        return newId;
+    }
+
+    @Override
+    public void updateMovie(long movieId, MovieDraft movie) {
+        movies.computeIfPresent(movieId, (id, old) ->
+                new MovieInfo(id, old.tmdbId(), movie.title(), movie.releaseYear(), movie.genres(), movie.posterPath()));
+    }
+
+    @Override
+    public long addViewing(long movieId, ViewingDraft viewing) {
+        long id = nextViewingId++;
+        Double ratingDouble = (viewing.rating() == null) ? null : viewing.rating() / 2.0;
+        viewings.add(new Viewing(id, movieId, viewing.watchedOn(), viewing.platform(),
+                ratingDouble, viewing.oneLiner(), viewing.review()));
+        return id;
+    }
+
+    @Override
+    public void updateViewing(long viewingId, ViewingDraft viewing) {
+        Double ratingDouble = (viewing.rating() == null) ? null : viewing.rating() / 2.0;
+        for (int i = 0; i < viewings.size(); i++) {
+            Viewing old = viewings.get(i);
+            if (old.id() == viewingId) {
+                viewings.set(i, new Viewing(viewingId, old.movieId(), viewing.watchedOn(),
+                        viewing.platform(), ratingDouble, viewing.oneLiner(), viewing.review()));
+                return;
+            }
+        }
+    }
+
+    @Override
+    public Optional<Movie> findByTmdbId(long tmdbId) {
+        return movies.values().stream()
+                .filter(m -> m.tmdbId() != null && m.tmdbId() == tmdbId)
+                .findFirst()
+                .map(this::summarize);
+    }
+
+    @Override
+    public Optional<Movie> findSameTitle(String title, Integer year, long excludeId) {
+        String key = RecordValidator.titleKey(title);
+        return movies.values().stream()
+                .filter(m -> m.id() != excludeId)
+                .filter(m -> RecordValidator.titleKey(m.title()).equals(key))
+                .filter(m -> java.util.Objects.equals(m.releaseYear(), year))
+                .findFirst()
+                .map(this::summarize);
+    }
+    
 }

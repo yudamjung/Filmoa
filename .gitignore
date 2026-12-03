@@ -27,3 +27,8 @@ CLAUDE.md
 
 # OS
 .DS_Store
+
+.classpath
+.project
+.settings/
+bin/

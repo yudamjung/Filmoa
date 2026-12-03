@@ -45,6 +45,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import com.filmoa.ui.form.EditMovieDialog;
+import javax.swing.SwingUtilities;
 
 import static com.filmoa.ui.theme.FilmoaColors.BG_FOOTER;
 import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
@@ -479,10 +481,14 @@ public class MyMoviesPanel extends JPanel {
         if (movie == null) {
             return;
         }
-        // TODO(S02 작품 정보 수정): EditMovieDialog를 열고, 저장하면 MySQL UPDATE 후 reload().
-        Popups.info(this, "작품 정보 수정", "‘" + movie.title() + "’ 수정 화면은 아직 연결되지 않았어요.");
+        java.awt.Frame owner = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        EditMovieDialog dialog = new EditMovieDialog(owner, repository, movie);
+        dialog.setVisible(true);
+        if (dialog.isSaved()) {
+            reload();
+        }
     }
-
+    
     private void confirmDelete(Movie movie) {
         if (movie != null && MovieActions.deleteMovie(this, repository, movie)) {
             selected = null;

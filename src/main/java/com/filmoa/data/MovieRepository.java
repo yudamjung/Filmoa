@@ -1,6 +1,12 @@
 package com.filmoa.data;
 
 import com.filmoa.model.Movie;
+import com.filmoa.model.MovieDraft;
+import com.filmoa.model.Viewing;
+import com.filmoa.model.ViewingDraft;
+
+import java.util.List;
+import java.util.Optional;
 import com.filmoa.model.Viewing;
 
 import java.util.List;
@@ -23,6 +29,16 @@ public interface MovieRepository {
 
     /** 모든 관람 기록(통계용). */
     List<Viewing> findAllViewings();
+    
+    List<String> allGenres();
+    
+    long saveNew(MovieDraft movie, ViewingDraft firstViewing);
+
+    void updateMovie(long movieId, MovieDraft movie);
+
+    long addViewing(long movieId, ViewingDraft viewing);
+
+    void updateViewing(long viewingId, ViewingDraft viewing);
 
     /** 작품과 그 작품의 관람 기록을 모두 지운다. */
     void delete(long movieId);
@@ -32,4 +48,8 @@ public interface MovieRepository {
      * (IllegalStateException). 그럴 때는 작품을 통째로 지운다(P6).
      */
     void deleteViewing(long viewingId);
+    
+    Optional<Movie> findByTmdbId(long tmdbId);
+
+    Optional<Movie> findSameTitle(String title, Integer year, long excludeId);
 }

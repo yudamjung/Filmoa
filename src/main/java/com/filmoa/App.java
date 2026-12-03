@@ -4,6 +4,7 @@ import com.filmoa.config.AppConfig;
 import com.filmoa.data.DataAccessException;
 import com.filmoa.data.MovieRepository;
 import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.JdbcMovieRepository;
 import com.filmoa.tmdb.SamplePosterResolver;
 import com.filmoa.tmdb.TmdbClient;
 import com.filmoa.ui.component.Popups;
@@ -11,6 +12,7 @@ import com.filmoa.ui.main.MainFrame;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
+
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -60,7 +62,15 @@ public final class App {
             if (options.contains("--simulate-db-error")) {
                 throw new DataAccessException("simulated connection failure"); // P9 확인용
             }
-            repository = new SampleMovieRepository(!empty);
+            if (config.hasDatabase()) {
+                repository = new JdbcMovieRepository(
+                        config.dbUrl().orElseThrow(),
+                        config.dbUser().orElseThrow(),
+                        config.dbPassword().orElse("")
+                );
+            } else {
+                repository = new SampleMovieRepository(!empty);
+            }
         } catch (DataAccessException e) {
             // P9 · 앱 시작 시 DB 연결 실패 → 안내 후 종료
             SwingUtilities.invokeLater(() -> {

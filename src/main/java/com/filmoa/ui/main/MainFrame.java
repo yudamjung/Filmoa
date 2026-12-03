@@ -7,6 +7,7 @@ import com.filmoa.ui.component.SearchField;
 import com.filmoa.ui.component.SegmentedControl;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.filmoa.ui.theme.FilmoaIcons;
+import com.filmoa.ui.form.AddRecordDialog;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -28,6 +29,7 @@ import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 
+
 import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
 import static com.filmoa.ui.theme.FilmoaColors.BORDER_SUBTLE;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_ACCENT;
@@ -47,11 +49,13 @@ public class MainFrame extends JFrame {
     private final SearchField searchField = new SearchField("영화 제목 검색");
     private final MyMoviesPanel myMovies;
     private final StatsPanel statsPanel;
+    private final MovieRepository repository;
     private JRadioButtonMenuItem moviesMenuItem;
     private JRadioButtonMenuItem statsMenuItem;
 
     public MainFrame(MovieRepository repository) {
         super("Filmoa");
+        this.repository = repository;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         getContentPane().setBackground(BG_WINDOW);
 
@@ -198,8 +202,10 @@ public class MainFrame extends JFrame {
     }
 
     private void openAddRecord() {
-        // TODO(S02 기록 추가): AddRecordDialog(TMDB 검색 → 자동 입력 → 저장)를 열고,
-        //  저장되면 MySQL INSERT 후 myMovies.reload()로 목록을 새로 그린다.
-        Popups.info(this, "기록 추가", "기록 추가 화면은 아직 연결되지 않았어요.");
+        AddRecordDialog dialog = new AddRecordDialog(this, repository);
+        dialog.setVisible(true);
+        if (dialog.isSaved()) {
+            reloadMovies();
+        }
     }
 }
