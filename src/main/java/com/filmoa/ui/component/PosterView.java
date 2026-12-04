@@ -17,6 +17,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 
@@ -44,6 +45,8 @@ public class PosterView extends JComponent {
     private final Color placeholder;
     private final Icon filmIcon = FilmoaIcons.film();
     private BufferedImage image;
+    /** 화면 픽셀 크기로 미리 줄이고 모서리까지 깎아 둔 포스터. 스크롤할 때마다 원본을 다시 줄이면 느리다. */
+    private BufferedImage scaled;
     private boolean selected;
 
     public PosterView(Movie movie) {
@@ -68,6 +71,7 @@ public class PosterView extends JComponent {
             if (image == null) {
                 PosterLoader.get().load(movie.posterPath(), loaded -> {
                     image = loaded;
+                    scaled = null;
                     repaint();
                 }, () -> { /* 실패하면 자리 색 그대로. 경고 안내는 상세 화면(S03)에서 보여 준다. */ });
             }
@@ -98,15 +102,14 @@ public class PosterView extends JComponent {
             if (!movie.hasPoster()) {
                 paintNoPoster(g2, w, h);
             } else {
-                g2.setColor(placeholder);
-                g2.fill(shape);
                 if (image != null) {
-                    Shape oldClip = g2.getClip();
-                    g2.clip(shape);
-                    drawCover(g2, w, h);
-                    g2.setClip(oldClip);
-                } else if (style != Style.THUMB) {
-                    paintTitle(g2, w, h);
+                    drawScaled(g2, w, h);
+                } else {
+                    g2.setColor(placeholder);
+                    g2.fill(shape);
+                    if (style != Style.THUMB) {
+                        paintTitle(g2, w, h);
+                    }
                 }
             }
 
@@ -172,13 +175,47 @@ public class PosterView extends JComponent {
         return text.substring(0, end) + ellipsis;
     }
 
-    /** 칸을 꽉 채우도록(cover) 가운데를 기준으로 잘라 그린다. HiDPI에서도 선명하도록 원본에서 바로 그린다. */
-    private void drawCover(Graphics2D g2, int w, int h) {
-        double scale = Math.max((double) w / image.getWidth(), (double) h / image.getHeight());
-        int sw = (int) Math.ceil(image.getWidth() * scale);
-        int sh = (int) Math.ceil(image.getHeight() * scale);
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-        g2.drawImage(image, (w - sw) / 2, (h - sh) / 2, sw, sh, null);
+    /**
+     * 미리 줄여 둔 포스터를 1:1 픽셀로 그린다. HiDPI(2배)에서도 선명하도록 화면 배율만큼 크게 만들어 둔다.
+     * 칸 크기나 배율이 바뀔 때만 다시 만든다.
+     */
+    private void drawScaled(Graphics2D g2, int w, int h) {
+        AffineTransform tx = g2.getTransform();
+        int pw = (int) Math.ceil(w * tx.getScaleX());
+        int ph = (int) Math.ceil(h * tx.getScaleY());
+        if (pw <= 0 || ph <= 0) {
+            return;
+        }
+        if (scaled == null || scaled.getWidth() != pw || scaled.getHeight() != ph) {
+            scaled = renderCover(image, pw, ph, arc * tx.getScaleX());
+        }
+        if (tx.getType() == AffineTransform.TYPE_TRANSLATION || tx.isIdentity()) {
+            g2.drawImage(scaled, 0, 0, null);
+            return;
+        }
+        // 배율을 떼고 화면 픽셀 좌표에 그대로 찍는다(다시 늘이거나 줄이지 않음)
+        g2.setTransform(new AffineTransform(1, 0, 0, 1, tx.getTranslateX(), tx.getTranslateY()));
+        g2.drawImage(scaled, 0, 0, null);
+        g2.setTransform(tx);
+    }
+
+    /** 칸을 꽉 채우도록(cover) 가운데를 기준으로 잘라 줄이고, 둥근 모서리 밖은 투명하게 만든다. */
+    static BufferedImage renderCover(BufferedImage source, int w, int h, double arc) {
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = out.createGraphics();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.fill(new RoundRectangle2D.Double(0, 0, w, h, arc, arc));
+            g.setComposite(AlphaComposite.SrcIn);
+            double scale = Math.max((double) w / source.getWidth(), (double) h / source.getHeight());
+            int sw = (int) Math.ceil(source.getWidth() * scale);
+            int sh = (int) Math.ceil(source.getHeight() * scale);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g.drawImage(source, (w - sw) / 2, (h - sh) / 2, sw, sh, null);
+        } finally {
+            g.dispose();
+        }
+        return out;
     }
 }
