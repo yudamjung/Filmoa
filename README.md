@@ -52,7 +52,7 @@ src/main/resources/com/filmoa
 
 ## 백엔드 연동
 
-연동이 필요한 곳에는 `TODO(MySQL)`, `TODO(TMDB)`, `TODO(S02 …)`처럼 주석을 달아 두었습니다.
+연동이 필요한 곳에는 `TODO(MySQL)`, `TODO(TMDB)`처럼 주석을 달아 두었습니다.
 
 ```bash
 grep -rn "TODO(" src/main/java
