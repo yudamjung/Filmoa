@@ -1,117 +1,145 @@
 package com.filmoa.ui.form;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Date;
-import java.util.Map;
+import com.filmoa.model.FormField;
+import com.filmoa.model.Platform;
+import com.filmoa.model.ViewingDraft;
+import com.filmoa.ui.theme.FilmoaFonts;
+import com.filmoa.ui.theme.FilmoaIcons;
+import com.formdev.flatlaf.FlatClientProperties;
 
-import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JComboBox;
+import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SpinnerDateModel;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Map;
 
-import com.filmoa.model.FormField;
-import com.filmoa.model.Platform;
-import com.filmoa.model.ViewingDraft;
+import static com.filmoa.ui.theme.FilmoaColors.*;
 
+/** 관람 입력 열(S02 '첫 관람', S03-1): 관람일 · 관람 플랫폼 · 별점 · 한줄평 · 리뷰. */
 public class ViewingFieldsPanel extends JPanel {
-    private static final Color DANGER_COLOR = new Color(0xC4, 0x1E, 0x1C);
 
     private final JSpinner dateSpinner;
-    private final JLabel dateError = createErrorLabel();
-
-    private final JComboBox<Platform> platformCombo;
-    private final JLabel platformError = createErrorLabel();
-
+    private final JLabel dateError = FormUi.errorLabel();
+    private final JComboBox<Platform> platformCombo = new JComboBox<>();
+    private final JLabel platformError = FormUi.errorLabel();
     private final StarRatingInput starRatingInput = new StarRatingInput();
+    private final JTextField oneLinerField = new JTextField();
+    private final JLabel oneLinerError = FormUi.errorLabel();
+    private static final String REVIEW_HINT = "기억에 남는 대사와 생각을 자유롭게 적어 보세요";
 
-    private final JTextField oneLinerField = new JTextField(24);
-    private final JLabel oneLinerError = createErrorLabel();
+    /** FlatLaf는 JTextArea의 안내 글을 그리지 않아 직접 그린다. */
+    private final JTextArea reviewArea = new JTextArea() {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (getDocument().getLength() == 0) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setFont(getFont());
+                g2.setColor(TEXT_PLACEHOLDER);
+                g2.drawString(REVIEW_HINT, getInsets().left, getInsets().top + g2.getFontMetrics().getAscent());
+                g2.dispose();
+            }
+        }
+    };
 
-    private final JTextArea reviewArea = new JTextArea(4, 24);
-
-    public ViewingFieldsPanel(String borderTitle) {
-        setLayout(new GridBagLayout());
+    public ViewingFieldsPanel(String heading) {
+        setLayout(new BorderLayout());
         setOpaque(false);
-        if (borderTitle != null) {
-            setBorder(BorderFactory.createTitledBorder(borderTitle));
-        }
 
-        // 관람일 Spinner (기본값: 오늘)
-        SpinnerDateModel dateModel = new SpinnerDateModel(new Date(), null, null, java.util.Calendar.DAY_OF_MONTH);
-        dateSpinner = new JSpinner(dateModel);
-        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd");
-        dateSpinner.setEditor(dateEditor);
+        dateSpinner = new JSpinner(new SpinnerDateModel(new Date(), null, null, Calendar.DAY_OF_MONTH));
+        dateSpinner.setEditor(new JSpinner.DateEditor(dateSpinner, "yyyy.MM.dd"));
+        dateSpinner.setFont(FilmoaFonts.body());
+        dateSpinner.putClientProperty(FlatClientProperties.STYLE, "arc:8");
+        JFormattedTextField dateText = dateText();
+        dateText.setFont(FilmoaFonts.body());
+        dateText.setHorizontalAlignment(JTextField.LEFT);
+        dateText.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, FilmoaIcons.calendarField());
+        dateSpinner.setPreferredSize(new Dimension(100, 32));
 
-        // 플랫폼 10개 콤보박스 (맨 앞에 null을 넣어 미선택 상태 표현)
-        platformCombo = new JComboBox<>();
+        // 플랫폼은 한국어 이름으로 보인다. 맨 앞의 null은 '플랫폼 선택'(미선택)
         platformCombo.addItem(null);
-        for (Platform p : Platform.values()) {
-            platformCombo.addItem(p);
+        for (Platform platform : Platform.values()) {
+            platformCombo.addItem(platform);
         }
+        platformCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected,
+                                                          boolean focus) {
+                String label = value instanceof Platform p ? p.label() : "플랫폼 선택";
+                return super.getListCellRendererComponent(list, label, index, selected, focus);
+            }
+        });
+        platformCombo.setMaximumRowCount(Platform.values().length + 1);
+        platformCombo.setFont(FilmoaFonts.body());
+        platformCombo.putClientProperty(FlatClientProperties.STYLE, "arc:8");
+        platformCombo.setPreferredSize(new Dimension(100, 32));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(4, 6, 2, 6);
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        // 1. 관람일 (필수)
-        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
-        add(new JLabel("관람일 *"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        add(dateSpinner, gbc);
-
-        gbc.gridx = 1; gbc.gridy = 1; gbc.insets = new Insets(0, 6, 6, 6);
-        add(dateError, gbc);
-
-        // 2. 관람 플랫폼 (필수)
-        gbc.insets = new Insets(4, 6, 2, 6);
-        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0;
-        add(new JLabel("플랫폼 *"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        add(platformCombo, gbc);
-
-        gbc.gridx = 1; gbc.gridy = 3; gbc.insets = new Insets(0, 6, 6, 6);
-        add(platformError, gbc);
-
-        // 3. 별점
-        gbc.insets = new Insets(4, 6, 6, 6);
-        gbc.gridx = 0; gbc.gridy = 4; gbc.weightx = 0;
-        add(new JLabel("별점"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        add(starRatingInput, gbc);
-
-        // 4. 한줄평
-        gbc.insets = new Insets(4, 6, 2, 6);
-        gbc.gridx = 0; gbc.gridy = 5; gbc.weightx = 0;
-        add(new JLabel("한줄평"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        add(oneLinerField, gbc);
-
-        gbc.gridx = 1; gbc.gridy = 6; gbc.insets = new Insets(0, 6, 6, 6);
-        add(oneLinerError, gbc);
-
-        // 5. 리뷰
-        gbc.insets = new Insets(4, 6, 6, 6);
-        gbc.gridx = 0; gbc.gridy = 7; gbc.weightx = 0;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        add(new JLabel("리뷰"), gbc);
-
+        FormUi.input(oneLinerField, "한 줄로 남기기 (100자 이내)");
+        reviewArea.setFont(FilmoaFonts.body());
         reviewArea.setLineWrap(true);
         reviewArea.setWrapStyleWord(true);
-        gbc.gridx = 1; gbc.weightx = 1.0; gbc.weighty = 1.0;
-        gbc.fill = GridBagConstraints.BOTH;
-        add(new JScrollPane(reviewArea), gbc);
+        reviewArea.setMargin(new Insets(10, 10, 10, 10));
+        JScrollPane review = new JScrollPane(reviewArea);
+        review.putClientProperty(FlatClientProperties.STYLE, "arc:8");
+        review.setPreferredSize(new Dimension(100, 150));
+
+        JPanel dateColumn = FormUi.column();
+        FormUi.stack(dateColumn, FormUi.fieldLabel("관람일", true), 6);
+        FormUi.stack(dateColumn, dateSpinner, 5);
+        FormUi.stack(dateColumn, dateError, 0);
+        JPanel platformColumn = FormUi.column();
+        FormUi.stack(platformColumn, FormUi.fieldLabel("관람 플랫폼", true), 6);
+        FormUi.stack(platformColumn, platformCombo, 5);
+        FormUi.stack(platformColumn, platformError, 0);
+        JPanel top = new JPanel(new GridLayout(1, 2, 12, 0));
+        top.setOpaque(false);
+        top.add(north(dateColumn));
+        top.add(north(platformColumn));
+
+        JPanel column = FormUi.column();
+        if (heading != null) {
+            FormUi.stack(column, FormUi.heading(heading), 14);
+        }
+        FormUi.stack(column, top, 9);
+        FormUi.stack(column, FormUi.fieldLabel("별점", false), 6);
+        FormUi.stack(column, starRatingInput, 14);
+        FormUi.stack(column, FormUi.fieldLabel("한줄평", false), 6);
+        FormUi.stack(column, oneLinerField, 5);
+        FormUi.stack(column, oneLinerError, 9);
+        FormUi.stack(column, FormUi.fieldLabel("리뷰", false), 6);
+        FormUi.stack(column, review, 0);
+        add(column, BorderLayout.NORTH);
+    }
+
+    private static JPanel north(JPanel content) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setOpaque(false);
+        panel.add(content, BorderLayout.NORTH);
+        return panel;
+    }
+
+    private JFormattedTextField dateText() {
+        return ((JSpinner.DefaultEditor) dateSpinner.getEditor()).getTextField();
     }
 
     public ViewingDraft toDraft() {
@@ -122,8 +150,8 @@ public class ViewingFieldsPanel extends JPanel {
         Platform platform = (Platform) platformCombo.getSelectedItem();
         Integer rating = starRatingInput.getRatingAsInt();
 
-        String oneLiner = oneLinerField.getText().trim();
-        String review = reviewArea.getText().trim();
+        String oneLiner = oneLinerField.getText().strip();
+        String review = reviewArea.getText().strip();
 
         return new ViewingDraft(
                 watchedOn,
@@ -143,18 +171,14 @@ public class ViewingFieldsPanel extends JPanel {
         starRatingInput.setRating(rating);
         oneLinerField.setText(oneLiner == null ? "" : oneLiner);
         reviewArea.setText(review == null ? "" : review);
+        reviewArea.setCaretPosition(0);
     }
 
     public void showErrors(Map<FormField, String> errors) {
-        dateError.setText(errors.getOrDefault(FormField.WATCHED_ON, " "));
-        platformError.setText(errors.getOrDefault(FormField.PLATFORM, " "));
-        oneLinerError.setText(errors.getOrDefault(FormField.ONE_LINER, " "));
-    }
-
-    private static JLabel createErrorLabel() {
-        JLabel label = new JLabel(" ");
-        label.setForeground(DANGER_COLOR);
-        label.setFont(label.getFont().deriveFont(Font.PLAIN, 11f));
-        return label;
+        FormUi.showError(dateSpinner, dateError, errors.get(FormField.WATCHED_ON));
+        dateText().setBackground(dateSpinner.getBackground());
+        FormUi.showError(platformCombo, platformError, errors.get(FormField.PLATFORM));
+        FormUi.showError(oneLinerField, oneLinerError, errors.get(FormField.ONE_LINER));
+        revalidate();
     }
 }

@@ -113,6 +113,40 @@ public final class FilmoaIcons {
         return svg("app-icon", 34);
     }
 
+    /** S02: TMDB 자동 입력 안내(14). */
+    public static FlatSVGIcon infoAccent() {
+        return svg("info-accent", 14);
+    }
+
+    /** S02 수정 모드 안내(14). */
+    public static FlatSVGIcon infoGray() {
+        return svg("info-gray", 14);
+    }
+
+    /** 입력 오류 요약 띠(15). */
+    public static FlatSVGIcon errorSmall() {
+        return svg("error-small", 15);
+    }
+
+    /** TMDB 네트워크 오류(16). */
+    public static FlatSVGIcon wifiOff() {
+        return svg("wifi-off", 16);
+    }
+
+    public static FlatSVGIcon refresh() {
+        return svg("refresh", 13);
+    }
+
+    /** 포스터 다운로드 실패(14). */
+    public static FlatSVGIcon imageWarning() {
+        return svg("image-warning", 14);
+    }
+
+    /** 관람일 칸의 달력(15). */
+    public static FlatSVGIcon calendarField() {
+        return svg("calendar-field", 15);
+    }
+
     /** TMDB 공식 로고(Primary short). 원본 비율 190:82. */
     public static FlatSVGIcon tmdbLogo(int width) {
         return new FlatSVGIcon(DIR + "tmdb-logo.svg", width, Math.round(width * 81.52f / 190.24f));

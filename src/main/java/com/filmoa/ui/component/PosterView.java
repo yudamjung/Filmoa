@@ -36,7 +36,7 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_TERTIARY;
  */
 public class PosterView extends JComponent {
 
-    public enum Style { CARD, DETAIL, THUMB }
+    public enum Style { CARD, DETAIL, THUMB, FORM }
 
     private final Movie movie;
     private final Style style;
@@ -58,6 +58,8 @@ public class PosterView extends JComponent {
             fixSize(new Dimension(84, 122));
         } else if (style == Style.THUMB) {
             fixSize(new Dimension(26, 34));
+        } else if (style == Style.FORM) {
+            fixSize(new Dimension(96, 140));
         }
         this.placeholder = FilmoaColors.POSTER_PLACEHOLDERS[
                 Math.floorMod(movie.title().hashCode(), FilmoaColors.POSTER_PLACEHOLDERS.length)];

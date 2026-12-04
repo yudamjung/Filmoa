@@ -7,6 +7,7 @@ import com.filmoa.data.SampleMovieRepository;
 import com.filmoa.data.JdbcMovieRepository;
 import com.filmoa.tmdb.SamplePosterResolver;
 import com.filmoa.tmdb.TmdbClient;
+import com.filmoa.tmdb.TmdbSearchPanel;
 import com.filmoa.ui.component.Popups;
 import com.filmoa.ui.main.MainFrame;
 import com.filmoa.ui.theme.FilmoaFonts;
@@ -55,8 +56,11 @@ public final class App {
         setupLookAndFeel();
 
         // TODO(MySQL): config.hasDatabase()이면 new JdbcMovieRepository(config.dbUrl(), config.dbUser(), config.dbPassword())를 쓴다.
-        // TODO(TMDB): S02 검색 화면에 tmdb(TmdbClient.searchMovies)를 넘긴다. 키가 없으면 검색 대신 직접 입력만 허용.
         TmdbClient tmdb = config.tmdbApiKey().map(key -> new TmdbClient(key, config.tmdbLanguage())).orElse(null);
+        // S02 검색 칸. 키가 없으면 검색 칸 없이 직접 입력만 한다.
+        if (tmdb != null) {
+            TmdbSearchPanel.setDefaultSource(query -> tmdb.searchMovies(query, null));
+        }
         MovieRepository repository;
         try {
             if (options.contains("--simulate-db-error")) {

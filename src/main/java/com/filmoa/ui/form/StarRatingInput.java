@@ -1,42 +1,71 @@
 package com.filmoa.ui.form;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
+import com.filmoa.ui.component.FilmoaButton;
+import com.filmoa.ui.component.StarRating;
+import com.filmoa.ui.theme.FilmoaFonts;
 
-import javax.swing.JButton;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import java.awt.Cursor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.Locale;
 
+import static com.filmoa.ui.theme.FilmoaColors.*;
+
+/** 별점 입력. 별 왼쪽 절반 = n−0.5점, 오른쪽 절반 = n점(클릭·드래그), [지우기] = 별점 없음. */
 public class StarRatingInput extends JPanel {
+
+    private static final int SIZE = 22;
+    private static final int STEP = SIZE + 2; // StarRating의 별 간격
+
     private Double rating = null; // 0.5 ~ 5.0 (미입력 시 null)
-    private final StarCanvas canvas;
-    private final JLabel valueLabel;
+    private final StarRating stars = new StarRating(SIZE);
+    private final JLabel valueLabel = new JLabel();
 
     public StarRatingInput() {
-        setLayout(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        setLayout(new java.awt.BorderLayout(0, 5));
         setOpaque(false);
 
-        canvas = new StarCanvas();
-        valueLabel = new JLabel("미입력");
-        valueLabel.setForeground(new Color(0x8E, 0x8E, 0x93));
+        stars.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        MouseAdapter pick = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                pickAt(e.getX());
+            }
 
-        JButton clearBtn = new JButton("지우기");
-        clearBtn.setFocusable(false);
-        clearBtn.addActionListener(e -> setRating(null));
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                pickAt(e.getX());
+            }
+        };
+        stars.addMouseListener(pick);
+        stars.addMouseMotionListener(pick);
 
-        add(canvas);
-        add(valueLabel);
-        add(clearBtn);
+        FilmoaButton clear = new FilmoaButton("지우기", FilmoaButton.Kind.SECONDARY, FilmoaButton.Size.SMALL);
+        clear.setFocusable(false);
+        clear.addActionListener(e -> setRating(null));
+
+        JPanel row = new JPanel();
+        row.setOpaque(false);
+        row.setLayout(new BoxLayout(row, BoxLayout.X_AXIS));
+        row.add(stars);
+        row.add(Box.createHorizontalStrut(10));
+        row.add(valueLabel);
+        row.add(Box.createHorizontalGlue());
+        row.add(clear);
+
+        add(row, java.awt.BorderLayout.CENTER);
+        add(FormUi.text("별 왼쪽 절반 0.5점 · 오른쪽 절반 1점", FilmoaFonts.captionSmall(), TEXT_SECONDARY),
+                java.awt.BorderLayout.SOUTH);
+        setRating(null);
+    }
+
+    private void pickAt(int x) {
+        int index = Math.max(0, Math.min(4, x / STEP));
+        setRating(index + (x - index * STEP < SIZE / 2.0 ? 0.5 : 1.0));
     }
 
     public Double getRating() {
@@ -50,84 +79,9 @@ public class StarRatingInput extends JPanel {
 
     public void setRating(Double rating) {
         this.rating = rating;
-        valueLabel.setText(rating == null ? "미입력" : String.format("%.1f", rating));
-        canvas.repaint();
-    }
-
-    private class StarCanvas extends JPanel {
-        private static final int STAR_COUNT = 5;
-        private static final int STAR_SIZE = 24;
-        private static final int GAP = 4;
-
-        StarCanvas() {
-            setPreferredSize(new Dimension(STAR_COUNT * STAR_SIZE + (STAR_COUNT - 1) * GAP, STAR_SIZE + 4));
-            setOpaque(false);
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    int step = STAR_SIZE + GAP;
-                    int index = e.getX() / step;
-                    if (index < 0 || index >= STAR_COUNT) return;
-
-                    int localX = e.getX() - (index * step);
-                    if (localX > STAR_SIZE) return;
-
-                    double half = (localX < STAR_SIZE / 2.0) ? 0.5 : 1.0;
-                    setRating(index + half);
-                }
-            });
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            Color activeColor = new Color(0xE8, 0xA3, 0x17); // 기획서 rating/star 색상
-            Color emptyColor = new Color(0xE5, 0xE5, 0xEA);  // 기획서 rating/empty 색상
-            double val = (rating == null) ? 0.0 : rating;
-
-            for (int i = 0; i < STAR_COUNT; i++) {
-                int x = i * (STAR_SIZE + GAP);
-                Path2D star = createStarPath(x + STAR_SIZE / 2.0, STAR_SIZE / 2.0 + 2, STAR_SIZE / 2.0);
-
-                // 1. 빈 별 배경
-                g2.setColor(emptyColor);
-                g2.fill(star);
-
-                // 2. 채워진 비율 계산 (1.0 또는 0.5)
-                double fill = Math.max(0.0, Math.min(1.0, val - i));
-                if (fill > 0) {
-                    Graphics2D clipG = (Graphics2D) g2.create();
-                    clipG.clip(new Rectangle2D.Double(x, 0, STAR_SIZE * fill, STAR_SIZE + 4));
-                    clipG.setColor(activeColor);
-                    clipG.fill(star);
-                    clipG.dispose();
-                }
-
-                g2.setColor(new Color(0xD1, 0xD1, 0xD6));
-                g2.setStroke(new BasicStroke(1f));
-                g2.draw(star);
-            }
-            g2.dispose();
-        }
-
-        private Path2D createStarPath(double cx, double cy, double outerR) {
-            double innerR = outerR * 0.45;
-            Path2D path = new Path2D.Double();
-            for (int i = 0; i < 10; i++) {
-                double angle = Math.toRadians(-90 + i * 36);
-                double r = (i % 2 == 0) ? outerR : innerR;
-                double px = cx + Math.cos(angle) * r;
-                double py = cy + Math.sin(angle) * r;
-                if (i == 0) path.moveTo(px, py);
-                else path.lineTo(px, py);
-            }
-            path.closePath();
-            return path;
-        }
+        stars.setRating(rating);
+        valueLabel.setText(rating == null ? "별점 없음" : String.format(Locale.ROOT, "%.1f", rating));
+        valueLabel.setFont(rating == null ? FilmoaFonts.caption() : FilmoaFonts.popupTitle());
+        valueLabel.setForeground(rating == null ? TEXT_SECONDARY : TEXT_PRIMARY);
     }
 }

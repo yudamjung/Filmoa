@@ -1,0 +1,98 @@
+package com.filmoa.ui.detail;
+
+import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.model.Platform;
+import com.filmoa.ui.DialogDriver;
+import com.filmoa.ui.DialogDriver.Step;
+import com.filmoa.ui.form.EditMovieDialog;
+import com.filmoa.ui.form.ViewingDialog;
+import com.filmoa.ui.theme.FilmoaFonts;
+import com.formdev.flatlaf.FlatLightLaf;
+import org.junit.jupiter.api.Test;
+
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import java.awt.GraphicsEnvironment;
+import java.util.List;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+
+class MovieDetailDialogTest {
+
+    private final SampleMovieRepository repo = new SampleMovieRepository(true);
+
+    private void onDetail(Consumer<MovieDetailDialog> body) throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless());
+        SwingUtilities.invokeAndWait(() -> {
+            FilmoaFonts.load();
+            FlatLightLaf.setup();
+            MovieDetailDialog detail = new MovieDetailDialog(null, repo, 1);
+            try {
+                body.accept(detail);
+            } finally {
+                detail.dispose();
+            }
+        });
+    }
+
+    /** 상세의 버튼을 누른 뒤 뜨는 창(type)을 조작한다. */
+    private static boolean clickAndDrive(MovieDetailDialog detail, String label, Class<? extends JDialog> type,
+                                         Consumer<JDialog> operate) {
+        return DialogDriver.drive(() -> DialogDriver.button(detail.getContentPane(), label).doClick(0),
+                List.of(new Step(type::isInstance, operate)));
+    }
+
+    private static JTextField textField(JDialog dialog, String currentText) {
+        return DialogDriver.all(dialog.getContentPane(), JTextField.class).stream()
+                .filter(f -> f.isEditable() && f.getText().equals(currentText))
+                .findFirst().orElseThrow();
+    }
+
+    @Test
+    void addViewingButtonSavesAnotherRecordForTheSameMovie() throws Exception {
+        onDetail(detail -> {
+            boolean opened = clickAndDrive(detail, "관람 추가", ViewingDialog.class, dialog -> {
+                DialogDriver.all(dialog.getContentPane(), JComboBox.class).getFirst().setSelectedItem(Platform.TVING);
+                DialogDriver.button(dialog.getContentPane(), "저장").doClick(0);
+            });
+
+            assertTrue(opened, "관람 추가 창");
+            assertEquals(3, repo.findViewings(1).size());
+            assertEquals(12, repo.findAll().size());
+        });
+    }
+
+    @Test
+    void editViewingButtonUpdatesSelectedRecordOnly() throws Exception {
+        onDetail(detail -> {
+            boolean opened = clickAndDrive(detail, "관람 수정", ViewingDialog.class, dialog -> {
+                textField(dialog, "두 번째라 결말보다 과정이 보였다").setText("고친 한줄평");
+                DialogDriver.button(dialog.getContentPane(), "저장").doClick(0);
+            });
+
+            assertTrue(opened, "관람 수정 창");
+            assertEquals("고친 한줄평", repo.findViewings(1).get(0).oneLiner());
+            assertEquals(3.5, repo.findViewings(1).get(0).rating());
+            assertEquals("꿈속의 꿈, 극장에서 봐야 하는 영화", repo.findViewings(1).get(1).oneLiner());
+        });
+    }
+
+    @Test
+    void editMovieButtonUpdatesMovieInfo() throws Exception {
+        onDetail(detail -> {
+            boolean opened = clickAndDrive(detail, "작품 정보 수정", EditMovieDialog.class, dialog -> {
+                textField(dialog, "인셉션").setText("Inception");
+                DialogDriver.button(dialog.getContentPane(), "저장").doClick(0);
+            });
+
+            assertTrue(opened, "작품 정보 수정 창");
+            assertEquals("Inception", repo.findById(1).orElseThrow().title());
+            assertEquals(2, repo.findViewings(1).size());
+        });
+    }
+}

@@ -194,7 +194,7 @@ public class SampleMovieRepository implements MovieRepository {
     @Override
     public void updateMovie(long movieId, MovieDraft movie) {
         movies.computeIfPresent(movieId, (id, old) ->
-                new MovieInfo(id, old.tmdbId(), movie.title(), movie.releaseYear(), movie.genres(), movie.posterPath()));
+                new MovieInfo(id, movie.tmdbId(), movie.title(), movie.releaseYear(), movie.genres(), movie.posterPath()));
     }
 
     @Override
