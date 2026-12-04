@@ -11,6 +11,8 @@ import com.filmoa.ui.component.PosterView;
 import com.filmoa.ui.component.StarRating;
 import com.filmoa.ui.component.Tag;
 import com.filmoa.ui.component.TextBlock;
+import com.filmoa.ui.form.EditMovieDialog;
+import com.filmoa.ui.form.ViewingDialog;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.filmoa.ui.theme.FilmoaIcons;
 
@@ -184,8 +186,7 @@ public class MovieDetailDialog extends JDialog {
         header.add(info, BorderLayout.CENTER);
 
         FilmoaButton edit = new FilmoaButton("작품 정보 수정", FilmoaButton.Kind.SECONDARY, FilmoaIcons.edit(), null);
-        // TODO(S02 작품 정보 수정, 서진): EditMovieDialog를 열고, 저장되면 reload(현재 관람) + changed = true.
-        edit.addActionListener(e -> Popups.info(this, "작품 정보 수정", "작품 정보 수정 화면은 아직 연결되지 않았어요."));
+        edit.addActionListener(e -> editMovie());
         FilmoaButton delete = new FilmoaButton("작품 삭제", FilmoaButton.Kind.DANGER, FilmoaIcons.trashDanger(), null);
         delete.addActionListener(e -> deleteMovie());
         // TODO(F13 티켓 PNG, Could): '티켓으로 저장' 버튼은 기능이 생기면 이 버튼들 아래에 점선 버튼으로 추가한다.
@@ -216,8 +217,7 @@ public class MovieDetailDialog extends JDialog {
         listTitle.setForeground(TEXT_PRIMARY);
         FilmoaButton add = new FilmoaButton("관람 추가", FilmoaButton.Kind.SECONDARY, FilmoaButton.Size.COMPACT,
                 FilmoaIcons.plusDark(), null);
-        // TODO(S03-1 관람 추가, 서진): AddViewingDialog → MySQL INSERT 후 reload(새 관람 id) + changed = true.
-        add.addActionListener(e -> Popups.info(this, "관람 추가", "관람 추가 화면은 아직 연결되지 않았어요."));
+        add.addActionListener(e -> openViewing(null));
         JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
         top.add(listTitle, BorderLayout.WEST);
@@ -260,8 +260,11 @@ public class MovieDetailDialog extends JDialog {
                 BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER_SUBTLE),
                 BorderFactory.createEmptyBorder(0, 14, 0, 14)));
         FilmoaButton edit = new FilmoaButton("관람 수정", FilmoaButton.Kind.SECONDARY, FilmoaIcons.edit(), null);
-        // TODO(S03-1 관람 수정, 서진): EditViewingDialog → MySQL UPDATE 후 reload(관람 id) + changed = true.
-        edit.addActionListener(e -> Popups.info(this, "관람 수정", "관람 수정 화면은 아직 연결되지 않았어요."));
+        edit.addActionListener(e -> {
+            if (list.getSelectedValue() != null) {
+                openViewing(list.getSelectedValue());
+            }
+        });
         FilmoaButton delete = new FilmoaButton("관람 삭제", FilmoaButton.Kind.DANGER, FilmoaIcons.trashDanger(), null);
         delete.addActionListener(e -> deleteViewing(list.getSelectedValue()));
         bar.add(edit);
@@ -372,6 +375,28 @@ public class MovieDetailDialog extends JDialog {
         public boolean getScrollableTracksViewportHeight() {
             // 내용이 짧으면 창 높이를 채워 '감상 없음' 안내가 가운데 오도록 한다.
             return getParent() != null && getParent().getHeight() > getPreferredSize().height;
+        }
+    }
+
+    // ------------------------------------------------------------ 추가·수정
+
+    /** S03-1. editing이 null이면 관람 추가. 저장하면 그 관람을 골라 다시 보여 준다. */
+    private void openViewing(Viewing editing) {
+        ViewingDialog dialog = new ViewingDialog(this, repository, movie, editing);
+        dialog.setVisible(true);
+        if (dialog.isSaved()) {
+            changed = true;
+            reload(dialog.savedViewingId());
+        }
+    }
+
+    private void editMovie() {
+        Viewing current = list.getSelectedValue();
+        EditMovieDialog dialog = new EditMovieDialog(this, repository, movie);
+        dialog.setVisible(true);
+        if (dialog.isSaved()) {
+            changed = true;
+            reload(current == null ? null : current.id());
         }
     }
 
