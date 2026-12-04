@@ -228,7 +228,7 @@ public class JdbcMovieRepository implements MovieRepository {
 
     @Override
     public void updateMovie(long movieId, MovieDraft movie) {
-        String updateSql = "UPDATE movie SET title = ?, release_year = ?, poster_path = ? WHERE id = ?";
+        String updateSql = "UPDATE movie SET title = ?, release_year = ?, poster_path = ?, tmdb_id = ? WHERE id = ?";
         try (Connection conn = connect()) {
             conn.setAutoCommit(false);
             try {
@@ -237,7 +237,9 @@ public class JdbcMovieRepository implements MovieRepository {
                     if (movie.releaseYear() == null) ps.setNull(2, Types.INTEGER);
                     else ps.setInt(2, movie.releaseYear());
                     ps.setString(3, movie.posterPath());
-                    ps.setLong(4, movieId);
+                    if (movie.tmdbId() == null) ps.setNull(4, Types.BIGINT);
+                    else ps.setLong(4, movie.tmdbId());
+                    ps.setLong(5, movieId);
                     ps.executeUpdate();
                 }
 
