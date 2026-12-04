@@ -34,7 +34,10 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.KeyboardFocusManager;
 import java.awt.RenderingHints;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -141,6 +144,17 @@ public class TmdbSearchPanel extends JPanel {
             }
         });
 
+        // Tab·클릭으로 검색 칸을 떠나면 결과 창을 닫는다. 열어 두면 아래 제목·연도 칸을 가려
+        // 그 칸을 누른 클릭이 결과 선택으로 들어가고, 방향키도 결과 창이 가져간다.
+        field.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (!e.isTemporary()) {
+                    popup.setVisible(false);
+                }
+            }
+        });
+
         JPanel row = new JPanel(new BorderLayout(6, 0));
         row.setOpaque(false);
         row.add(field, BorderLayout.CENTER);
@@ -225,11 +239,18 @@ public class TmdbSearchPanel extends JPanel {
         list.ensureIndexIsVisible(0);
         scroll.setPreferredSize(new Dimension(Math.max(field.getWidth() + button.getWidth() + 6, 380) - 12,
                 Math.min(found.size(), VISIBLE_ROWS) * ROW_HEIGHT + 2));
-        if (field.isShowing()) {
+        // 결과가 오기 전에 다른 칸으로 옮겨 갔으면 결과 창을 띄우지 않는다(검색 칸에 돌아와 Enter로 다시 볼 수 있다)
+        if (field.isShowing() && !focusMovedAway()) {
             popup.pack();
             popup.show(field, 0, field.getHeight() + 4);
             field.requestFocusInWindow();
         }
+    }
+
+    /** 사용자가 검색 칸·[검색] 말고 다른 칸으로 옮겨 갔는지. */
+    private boolean focusMovedAway() {
+        Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+        return owner != null && owner != field && owner != button;
     }
 
     private void choose(TmdbMovie movie) {
