@@ -36,6 +36,14 @@ public class MovieCard extends JPanel {
     private final JLabel rating = new JLabel();
 
     public MovieCard(Movie movie, Consumer<Movie> onSelect, Consumer<Movie> onOpen) {
+        this(movie, null, onSelect, onOpen);
+    }
+
+    /**
+     * @param year 연도 구역·관람 연도 필터의 연도. 고르면 그해 마지막 관람일과 그해 별점을 보이고,
+     *             null이면 최근 관람일과 대표 별점을 보인다
+     */
+    public MovieCard(Movie movie, Integer year, Consumer<Movie> onSelect, Consumer<Movie> onOpen) {
         super(null);
         this.movie = movie;
         setOpaque(false);
@@ -52,14 +60,15 @@ public class MovieCard extends JPanel {
         genre.setFont(FilmoaFonts.captionSmall());
         genre.setForeground(TEXT_SECONDARY);
 
-        date.setText(movie.lastWatchedOn().format(MONTH_DAY));
+        date.setText(movie.lastWatchedFor(year).format(MONTH_DAY));
+        Double shownRating = movie.ratingFor(year);
         date.setFont(FilmoaFonts.caption());
         date.setForeground(TEXT_SECONDARY);
 
-        if (movie.hasRating()) {
+        if (shownRating != null) {
             rating.setIcon(FilmoaIcons.star(12));
             rating.setIconTextGap(3);
-            rating.setText(String.format(Locale.ROOT, "%.1f", movie.rating()));
+            rating.setText(String.format(Locale.ROOT, "%.1f", shownRating));
             rating.setFont(FilmoaFonts.label());
             rating.setForeground(TEXT_PRIMARY);
         } else {

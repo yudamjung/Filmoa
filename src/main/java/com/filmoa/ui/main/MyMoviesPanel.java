@@ -40,7 +40,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -73,7 +72,7 @@ public class MyMoviesPanel extends JPanel {
     private SortOrder sort = SortOrder.RECENT;
     private Movie selected;
     private boolean detailFilterOpen;
-    private final Map<Long, MovieCard> cards = new LinkedHashMap<>();
+    private final List<MovieCard> cards = new ArrayList<>();
 
     // 칩 줄
     private final JPanel chipRows = new JPanel();
@@ -323,8 +322,7 @@ public class MyMoviesPanel extends JPanel {
         detailFilterPanel.setVisible(detailFilterOpen);
         detailFilterGap.setVisible(detailFilterOpen);
 
-        List<Integer> years = allMovies.stream().map(m -> m.lastWatchedOn().getYear())
-                .distinct().sorted((a, b) -> b - a).toList();
+        List<Integer> years = MovieQuery.watchedYears(allMovies);
         detailFilterPanel.update(MovieQuery.countByGenre(allMovies), total, years, filter);
     }
 
@@ -350,11 +348,11 @@ public class MyMoviesPanel extends JPanel {
         cards.clear();
         if (sort.groupedByYear()) {
             boolean first = true;
-            for (Map.Entry<Integer, List<Movie>> group : MovieQuery.groupByYear(visible).entrySet()) {
+            for (Map.Entry<Integer, List<Movie>> group : MovieQuery.groupByYear(visible, filter.year()).entrySet()) {
                 content.add(Box.createVerticalStrut(first ? 2 : 24));
                 content.add(yearHeader(group.getKey(), group.getValue().size()));
                 content.add(Box.createVerticalStrut(12));
-                content.add(grid(group.getValue()));
+                content.add(grid(group.getValue(), group.getKey()));
                 first = false;
             }
         } else {
@@ -366,10 +364,10 @@ public class MyMoviesPanel extends JPanel {
                 content.add(hint);
                 content.add(Box.createVerticalStrut(12));
             }
-            content.add(grid(visible));
+            content.add(grid(visible, filter.year()));
         }
         content.add(Box.createVerticalGlue());
-        cards.values().forEach(card -> card.setSelected(selected != null && card.movie().id() == selected.id()));
+        cards.forEach(card -> card.setSelected(selected != null && card.movie().id() == selected.id()));
         bodyCards.show(body, CARD_LIST);
     }
 
@@ -389,11 +387,12 @@ public class MyMoviesPanel extends JPanel {
         return header;
     }
 
-    private JComponent grid(List<Movie> movies) {
+    /** @param year 연도 구역이나 관람 연도 필터의 연도(카드에 그해 관람일·별점을 보인다). 없으면 null */
+    private JComponent grid(List<Movie> movies, Integer year) {
         JPanel grid = new FixedHeightPanel(new PosterGridLayout(COLUMNS, 14, 20));
         for (Movie movie : movies) {
-            MovieCard card = new MovieCard(movie, this::select, this::openDetail);
-            cards.put(movie.id(), card);
+            MovieCard card = new MovieCard(movie, year, this::select, this::openDetail);
+            cards.add(card); // 여러 해에 본 작품은 카드가 구역마다 하나씩 있다
             grid.add(card);
         }
         // 폭이 바뀌면 카드 높이(포스터 2:3)도 바뀌므로 다시 배치한다.
@@ -413,7 +412,7 @@ public class MyMoviesPanel extends JPanel {
 
     private void select(Movie movie) {
         selected = movie;
-        cards.values().forEach(card -> card.setSelected(movie != null && card.movie().id() == movie.id()));
+        cards.forEach(card -> card.setSelected(movie != null && card.movie().id() == movie.id()));
         updateFooter(allMovies.size(), -1);
     }
 

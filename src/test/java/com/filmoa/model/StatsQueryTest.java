@@ -53,4 +53,16 @@ class StatsQueryTest {
         assertEquals(5L, stats.platforms().get(Platform.NETFLIX));
         assertEquals(2L, stats.platforms().get(Platform.THEATER));
     }
+
+    @Test
+    void bestUsesLatestRatedViewingOfTheYear() {
+        Movie movie = new Movie(1, null, "파묘", 2024, List.of("공포"), LocalDate.of(2026, 12, 4), 4.5,
+                java.util.Set.of(Platform.NETFLIX), 2, null);
+        List<Viewing> twoIn2026 = List.of(
+                new Viewing(1, 1, LocalDate.of(2026, 3, 1), Platform.THEATER, 4.5, null, null),
+                new Viewing(2, 1, LocalDate.of(2026, 12, 4), Platform.NETFLIX, null, null, null)); // 별점 없이 다시 봄
+        StatsQuery.YearStats stats = StatsQuery.forYear(2026, List.of(movie), twoIn2026);
+        assertEquals(1, stats.best().size());
+        assertEquals(4.5, stats.best().getFirst().rating());
+    }
 }

@@ -128,14 +128,15 @@ public class SampleMovieRepository implements MovieRepository {
                 .toList();
     }
 
-    /** 관람에서 작품 요약을 만든다. 대표 별점은 최근 관람의 별점. */
+    /** 관람에서 작품 요약을 만든다. 대표 별점은 별점을 남긴 관람 중 가장 최근 것. */
     private Movie summarize(MovieInfo info) {
         List<Viewing> list = viewingsOf(info.id());
         Viewing latest = list.getFirst();
         Set<Platform> platforms = EnumSet.noneOf(Platform.class);
         list.forEach(v -> platforms.add(v.platform()));
+        List<Movie.Watch> watches = list.stream().map(v -> new Movie.Watch(v.watchedOn(), v.rating())).toList();
         return new Movie(info.id(), info.tmdbId(), info.title(), info.releaseYear(), info.genres(), latest.watchedOn(),
-                latest.rating(), platforms, list.size(), info.posterPath());
+                Movie.representativeRating(watches), platforms, list.size(), info.posterPath(), watches);
     }
 
     @Override
