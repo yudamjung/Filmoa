@@ -2,6 +2,8 @@ package com.filmoa.tmdb;
 
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,6 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,15 +20,10 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
-/**
- * TMDB 이미지 CDN에서 포스터를 비동기로 받아 메모리에 캐시한다.
- * 이미지 주소(image.tmdb.org)는 API 키 없이 받을 수 있고, poster_path는 TMDB 검색 결과(S02)에서 얻어 DB에 저장한다.
- * TODO(TMDB): 받은 포스터를 로컬 디스크에도 캐시해 오프라인에서도 보이게 한다.
- */
 public final class PosterLoader {
 
-    /** 카드 폭 147px(레티나 2배)에 맞는 크기. */
     private static final String IMAGE_BASE = "https://image.tmdb.org/t/p/w342";
+    private static final int LOCAL_MAX_WIDTH = 684;
     private static final Pattern TMDB_PATH = Pattern.compile("^/[A-Za-z0-9_-]+\\.(jpg|jpeg|png)$");
 
     private static final PosterLoader INSTANCE = new PosterLoader();
@@ -52,16 +50,17 @@ public final class PosterLoader {
         return posterPath != null && TMDB_PATH.matcher(posterPath).matches();
     }
 
-    /** 이미 받아 둔 포스터. 없으면 null. */
+    /** '파일 직접 고르기'로 넣은 포스터. 이 컴퓨터의 파일 경로(절대 경로)로 저장된다. */
+    public static boolean isLocalFile(String posterPath) {
+        return posterPath != null && !isTmdbPath(posterPath) && Path.of(posterPath).isAbsolute();
+    }
+
     public BufferedImage cached(String posterPath) {
         return posterPath == null ? null : cache.get(posterPath);
     }
 
-    /**
-     * 포스터를 받아 EDT에서 onLoaded를 부른다. 실패하면 onFailed를 부른다(카드는 자리 색을 유지).
-     */
     public void load(String posterPath, Consumer<BufferedImage> onLoaded, Runnable onFailed) {
-        if (!isTmdbPath(posterPath)) {
+        if (!isTmdbPath(posterPath) && !isLocalFile(posterPath)) {
             return;
         }
         BufferedImage hit = cache.get(posterPath);
@@ -71,7 +70,7 @@ public final class PosterLoader {
         }
         executor.submit(() -> {
             try {
-                BufferedImage image = download(posterPath);
+                BufferedImage image = isTmdbPath(posterPath) ? download(posterPath) : readFile(posterPath);
                 cache.put(posterPath, image);
                 SwingUtilities.invokeLater(() -> onLoaded.accept(image));
             } catch (IOException | InterruptedException e) {
@@ -81,6 +80,27 @@ public final class PosterLoader {
                 SwingUtilities.invokeLater(onFailed);
             }
         });
+    }
+
+    private static BufferedImage readFile(String posterPath) throws IOException {
+        BufferedImage image = ImageIO.read(Path.of(posterPath).toFile());
+        if (image == null) {
+            throw new IOException("unsupported image " + posterPath);
+        }
+        return shrink(image);
+    }
+
+    private static BufferedImage shrink(BufferedImage image) {
+        if (image.getWidth() <= LOCAL_MAX_WIDTH) {
+            return image;
+        }
+        int height = Math.round(image.getHeight() * (LOCAL_MAX_WIDTH / (float) image.getWidth()));
+        BufferedImage small = new BufferedImage(LOCAL_MAX_WIDTH, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = small.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.drawImage(image, 0, 0, LOCAL_MAX_WIDTH, height, null);
+        g.dispose();
+        return small;
     }
 
     private BufferedImage download(String posterPath) throws IOException, InterruptedException {
