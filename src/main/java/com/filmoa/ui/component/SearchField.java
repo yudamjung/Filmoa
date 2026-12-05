@@ -21,7 +21,6 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_PLACEHOLDER;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.hex;
 
-/** 상단 제목 검색창(높이 34, 모서리 9, 최대 폭 420). JTextField, Enter로 검색한다. */
 public class SearchField extends RoundedPanel {
 
     private final JTextField field = new JTextField();
@@ -32,7 +31,7 @@ public class SearchField extends RoundedPanel {
         super(null, 9, BG_CONTROL);
         setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
         setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
-        setAlignmentY(CENTER_ALIGNMENT); // 지우기 버튼이 나타나도 정렬이 바뀌지 않게 고정
+        setAlignmentY(CENTER_ALIGNMENT);
 
         field.setFont(FilmoaFonts.body());
         field.setForeground(TEXT_PRIMARY);

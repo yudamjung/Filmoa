@@ -32,18 +32,13 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK_MUTED;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * 관람 달력(잔디). paintComponent로 직접 그린다.
- * 칸 11px · 간격 3px · 모서리 3, 일요일부터 7줄 × 주 단위 열. 색은 관람 0 / 1 / 2 / 3회 이상.
- * 칸에 마우스를 올리면 2px 검정 테두리와 검정 툴팁("11월 20일 (금) · 1편 · 인셉션").
- */
 public class HeatmapPanel extends JComponent {
 
     private static final int CELL = 11;
-    private static final int PITCH = 14;          // 칸 + 간격
-    private static final int TOOLTIP_AREA = 22;   // 툴팁이 뜨는 위쪽 자리
-    private static final int MONTH_AREA = 16;     // 월 라벨 줄
-    private static final int DAY_LABEL_WIDTH = 34; // 월·수·금 라벨 칸
+    private static final int PITCH = 14;
+    private static final int TOOLTIP_AREA = 22;
+    private static final int MONTH_AREA = 16;
+    private static final int DAY_LABEL_WIDTH = 34;
     private static final int LEGEND_AREA = 22;
 
     private int year = LocalDate.now().getYear();
@@ -80,7 +75,6 @@ public class HeatmapPanel extends JComponent {
         repaint();
     }
 
-    /** 1월 1일이 들어 있는 주의 일요일. */
     private LocalDate gridStart() {
         return LocalDate.of(year, 1, 1).with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
     }
@@ -100,7 +94,7 @@ public class HeatmapPanel extends JComponent {
     }
 
     private int cellY(LocalDate date) {
-        return gridTop() + (date.getDayOfWeek().getValue() % 7) * PITCH; // 일=0 … 토=6
+        return gridTop() + (date.getDayOfWeek().getValue() % 7) * PITCH;
     }
 
     private LocalDate dateAt(int x, int y) {
@@ -138,12 +132,10 @@ public class HeatmapPanel extends JComponent {
             FontMetrics fm = g2.getFontMetrics();
             g2.setColor(TEXT_SECONDARY);
 
-            // 월 라벨: 그 달 1일이 있는 열 위
             for (int month = 1; month <= 12; month++) {
                 LocalDate first = LocalDate.of(year, month, 1);
                 g2.drawString(month + "월", cellX(first), TOOLTIP_AREA + fm.getAscent());
             }
-            // 요일 라벨: 월·수·금
             String[] labels = {"월", "수", "금"};
             int[] rows = {1, 3, 5};
             for (int i = 0; i < labels.length; i++) {
@@ -151,7 +143,6 @@ public class HeatmapPanel extends JComponent {
                 g2.drawString(labels[i], 0, y);
             }
 
-            // 칸
             for (LocalDate d = LocalDate.of(year, 1, 1); d.getYear() == year; d = d.plusDays(1)) {
                 StatsQuery.Day day = days.get(d);
                 g2.setColor(heat(day == null ? 0 : day.count()));
@@ -218,7 +209,6 @@ public class HeatmapPanel extends JComponent {
         g2.drawString(rest, x + 10 + strong.stringWidth(date), baseline);
     }
 
-    /** 미리 보기·확인용: 특정 날에 마우스를 올린 상태로 만든다. */
     public void setHovered(LocalDate date) {
         this.hovered = date;
         repaint();

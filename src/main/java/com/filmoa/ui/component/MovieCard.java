@@ -18,10 +18,6 @@ import java.util.function.Consumer;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * Figma 'Movie Card'(MovieCardPanel). 포스터(2:3) + 제목·장르(한 줄 말줄임) + 관람 월일·별점.
- * 클릭하면 선택(앰버 링), 더블클릭하면 상세를 연다. 폭은 PosterGridLayout이 정한다.
- */
 public class MovieCard extends JPanel {
 
     private static final DateTimeFormatter MONTH_DAY = DateTimeFormatter.ofPattern("MM.dd");
@@ -39,10 +35,6 @@ public class MovieCard extends JPanel {
         this(movie, null, onSelect, onOpen);
     }
 
-    /**
-     * @param year 연도 구역·관람 연도 필터의 연도. 고르면 그해 마지막 관람일과 그해 별점을 보이고,
-     *             null이면 최근 관람일과 대표 별점을 보인다
-     */
     public MovieCard(Movie movie, Integer year, Consumer<Movie> onSelect, Consumer<Movie> onOpen) {
         super(null);
         this.movie = movie;
@@ -108,7 +100,6 @@ public class MovieCard extends JPanel {
         poster.setSelected(selected);
     }
 
-    /** 폭이 정해지면 높이는 포스터(폭 × 1.5) + 정보 줄로 정해진다. */
     public int heightForWidth(int width) {
         return posterHeight(width) + POSTER_GAP + infoHeight();
     }

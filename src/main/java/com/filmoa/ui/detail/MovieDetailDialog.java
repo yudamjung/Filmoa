@@ -50,10 +50,6 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_REVIEW;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * S03 작품 상세(JDialog 모달, BorderLayout). 920×620으로 열고 크기 조절 가능(최소 820×560).
- * 위: 포스터·제목·대표 별점·작품 버튼 / 왼쪽: 관람 기록 목록 / 오른쪽: 선택한 관람의 감상(길면 이 영역만 스크롤).
- */
 public class MovieDetailDialog extends JDialog {
 
     private final MovieRepository repository;
@@ -61,6 +57,7 @@ public class MovieDetailDialog extends JDialog {
     private Movie movie;
     private List<Viewing> viewings = List.of();
     private boolean changed;
+    private boolean loaded;
 
     private final JPanel header = new JPanel(new BorderLayout(18, 0));
     private final JLabel listTitle = new JLabel();
@@ -69,10 +66,14 @@ public class MovieDetailDialog extends JDialog {
     private final ReviewPanel review = new ReviewPanel();
     private final JScrollPane reviewScroll = new JScrollPane(review);
 
-    /** 상세를 열고, 닫힌 뒤 목록을 다시 그려야 하면(삭제 등) true. */
     public static boolean open(Component parent, MovieRepository repository, long movieId) {
-        Window owner = parent instanceof Window w ? w : SwingUtilities.getWindowAncestor(parent);
+        Window owner = parent == null ? null
+                : parent instanceof Window w ? w : SwingUtilities.getWindowAncestor(parent);
         MovieDetailDialog dialog = new MovieDetailDialog(owner, repository, movieId);
+        if (!dialog.loaded) {
+            dialog.dispose();
+            return false;
+        }
         dialog.setVisible(true);
         return dialog.changed;
     }
@@ -92,30 +93,34 @@ public class MovieDetailDialog extends JDialog {
         content.add(header, BorderLayout.NORTH);
         content.add(buildViewingList(), BorderLayout.WEST);
         content.add(buildReviewArea(), BorderLayout.CENTER);
-        // 디자인 창 620은 제목줄 32 포함
         content.setPreferredSize(new Dimension(920, 588));
         setContentPane(content);
 
         getRootPane().registerKeyboardAction(e -> dispose(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
 
-        reload(null);
+        loaded = reload(null);
         pack();
         setMinimumSize(new Dimension(820, 560));
         setLocationRelativeTo(owner);
     }
 
-    // ------------------------------------------------------------ 데이터
-
-    /** 저장소에서 다시 읽는다. keepViewingId가 있으면 그 관람을, 없으면 최신 관람을 고른다. */
-    private void reload(Long keepViewingId) {
-        // TODO(MySQL): 조회가 느려지면 SwingWorker로 옮긴다.
-        movie = repository.findById(movieId).orElse(null);
-        if (movie == null) {
-            dispose();
-            return;
+    private boolean reload(Long keepViewingId) {
+        Movie found;
+        List<Viewing> foundViewings;
+        try {
+            found = repository.findById(movieId).orElse(null);
+            foundViewings = found == null ? List.of() : repository.findViewings(movieId);
+        } catch (DataAccessException e) {
+            Popups.connectionLost(isShowing() ? this : getOwner());
+            return false;
         }
-        viewings = repository.findViewings(movieId);
+        if (found == null) {
+            dispose();
+            return false;
+        }
+        movie = found;
+        viewings = foundViewings;
         rebuildHeader();
 
         listTitle.setText("관람 기록 " + viewings.size());
@@ -131,14 +136,13 @@ public class MovieDetailDialog extends JDialog {
         }
         list.setSelectedIndex(index);
         showViewing(list.getSelectedValue());
+        return true;
     }
 
     /** 1차·2차… (날짜순). 목록은 최근 관람부터라 뒤에서 센다. */
     private int ordinalOf(Viewing viewing) {
         return viewings.size() - viewings.indexOf(viewing);
     }
-
-    // ------------------------------------------------------------ 위쪽 헤더
 
     private void rebuildHeader() {
         header.removeAll();
@@ -189,7 +193,6 @@ public class MovieDetailDialog extends JDialog {
         edit.addActionListener(e -> editMovie());
         FilmoaButton delete = new FilmoaButton("작품 삭제", FilmoaButton.Kind.DANGER, FilmoaIcons.trashDanger(), null);
         delete.addActionListener(e -> deleteMovie());
-        // TODO(F13 티켓 PNG, Could): '티켓으로 저장' 버튼은 기능이 생기면 이 버튼들 아래에 점선 버튼으로 추가한다.
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         buttons.setOpaque(false);
         buttons.add(edit);
@@ -202,8 +205,6 @@ public class MovieDetailDialog extends JDialog {
         header.revalidate();
         header.repaint();
     }
-
-    // ------------------------------------------------------------ 왼쪽 관람 목록
 
     private JComponent buildViewingList() {
         JPanel panel = new JPanel(new BorderLayout(0, 8));
@@ -242,8 +243,6 @@ public class MovieDetailDialog extends JDialog {
         return panel;
     }
 
-    // ------------------------------------------------------------ 오른쪽 감상
-
     private JComponent buildReviewArea() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
@@ -280,7 +279,6 @@ public class MovieDetailDialog extends JDialog {
         SwingUtilities.invokeLater(() -> reviewScroll.getVerticalScrollBar().setValue(0));
     }
 
-    /** 감상 영역. 폭은 창에 맞추고, 길면 세로로 스크롤한다. */
     private static final class ReviewPanel extends JPanel implements Scrollable {
 
         ReviewPanel() {
@@ -373,14 +371,10 @@ public class MovieDetailDialog extends JDialog {
 
         @Override
         public boolean getScrollableTracksViewportHeight() {
-            // 내용이 짧으면 창 높이를 채워 '감상 없음' 안내가 가운데 오도록 한다.
             return getParent() != null && getParent().getHeight() > getPreferredSize().height;
         }
     }
 
-    // ------------------------------------------------------------ 추가·수정
-
-    /** S03-1. editing이 null이면 관람 추가. 저장하면 그 관람을 골라 다시 보여 준다. */
     private void openViewing(Viewing editing) {
         ViewingDialog dialog = new ViewingDialog(this, repository, movie, editing);
         dialog.setVisible(true);
@@ -399,8 +393,6 @@ public class MovieDetailDialog extends JDialog {
             reload(current == null ? null : current.id());
         }
     }
-
-    // ------------------------------------------------------------ 삭제
 
     private void deleteMovie() {
         if (MovieActions.deleteMovie(this, repository, movie)) {
@@ -422,7 +414,6 @@ public class MovieDetailDialog extends JDialog {
             }
             return;
         }
-        // P5 · 관람 삭제 확인
         String when = viewing.watchedOn().format(ViewingCellRenderer.DATE) + " " + viewing.platform().label();
         boolean confirmed = Popups.confirmDanger(this, "이 관람 기록을 삭제할까요?",
                 when + " 관람의 별점과 감상이 삭제돼요. 대표 별점은 남은 관람 기준으로 바뀌어요.", "삭제");
@@ -430,12 +421,11 @@ public class MovieDetailDialog extends JDialog {
             return;
         }
         try {
-            // TODO(MySQL): DELETE FROM viewing WHERE id = ? (대표 별점은 남은 관람으로 다시 계산)
             repository.deleteViewing(viewing.id());
             changed = true;
             reload(null);
         } catch (DataAccessException e) {
-            Popups.deleteFailed(this); // P8
+            Popups.deleteFailed(this);
         }
     }
 

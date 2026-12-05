@@ -6,13 +6,8 @@ import java.awt.Dimension;
 import java.awt.Insets;
 import java.awt.LayoutManager;
 
-/**
- * 포스터 카드 그리드. GridLayout(0, 6)처럼 6열 고정이지만, 행 높이를 카드 폭에 맞춰(포스터 2:3) 계산한다.
- * 창을 넓히면 카드 폭이 늘어난다.
- */
 public class PosterGridLayout implements LayoutManager {
 
-    /** 창 폭 1000 기준 콘텐츠 폭(좌우 여백 24 제외). 아직 폭이 정해지지 않았을 때 쓴다. */
     private static final int DEFAULT_WIDTH = 952;
 
     private final int columns;

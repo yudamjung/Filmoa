@@ -22,7 +22,6 @@ import java.util.OptionalLong;
 
 import static com.filmoa.ui.theme.FilmoaColors.*;
 
-/** S02 영화 기록 추가(모달 900×640, 크기 고정): 왼쪽 영화 정보 · 오른쪽 첫 관람. */
 public class AddRecordDialog extends JDialog {
 
     private final MovieRepository repo;
@@ -66,7 +65,7 @@ public class AddRecordDialog extends JDialog {
         content.setBackground(BG_WINDOW);
         content.add(body, BorderLayout.CENTER);
         content.add(FormUi.footer("제목 · 관람일 · 관람 플랫폼", this::dispose, this::onSave), BorderLayout.SOUTH);
-        content.setPreferredSize(new Dimension(900, 608)); // 디자인 창 640은 제목줄 32 포함
+        content.setPreferredSize(new Dimension(900, 608));
         setContentPane(content);
         setResizable(false);
         pack();
@@ -97,7 +96,7 @@ public class AddRecordDialog extends JDialog {
             }
         } catch (DataAccessException ex) {
             System.err.println("[Filmoa] 저장 실패: " + ex.getMessage() + " / " + ex.getCause());
-            Popups.saveFailed(this); // P7
+            Popups.saveFailed(this);
         }
     }
 

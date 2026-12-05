@@ -34,7 +34,6 @@ import java.util.Map;
 
 import static com.filmoa.ui.theme.FilmoaColors.*;
 
-/** 관람 입력 열(S02 '첫 관람', S03-1): 관람일 · 관람 플랫폼 · 별점 · 한줄평 · 리뷰. */
 public class ViewingFieldsPanel extends JPanel {
 
     private final JSpinner dateSpinner;
@@ -46,7 +45,6 @@ public class ViewingFieldsPanel extends JPanel {
     private final JLabel oneLinerError = FormUi.errorLabel();
     private static final String REVIEW_HINT = "기억에 남는 대사와 생각을 자유롭게 적어 보세요";
 
-    /** FlatLaf는 JTextArea의 안내 글을 그리지 않아 직접 그린다. */
     private final JTextArea reviewArea = new JTextArea() {
         @Override
         protected void paintComponent(Graphics g) {
@@ -76,7 +74,6 @@ public class ViewingFieldsPanel extends JPanel {
         dateText.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, FilmoaIcons.calendarField());
         dateSpinner.setPreferredSize(new Dimension(100, 32));
 
-        // 플랫폼은 한국어 이름으로 보인다. 맨 앞의 null은 '플랫폼 선택'(미선택)
         platformCombo.addItem(null);
         for (Platform platform : Platform.values()) {
             platformCombo.addItem(platform);

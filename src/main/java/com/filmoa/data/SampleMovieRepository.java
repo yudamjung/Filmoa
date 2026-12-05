@@ -23,21 +23,10 @@ import static com.filmoa.model.Platform.WATCHA;
 import com.filmoa.model.MovieDraft;
 import com.filmoa.model.RecordValidator;
 import com.filmoa.model.ViewingDraft;
-/**
- * 프론트 화면 확인용 메모리 저장소. Figma 와이어프레임의 12편과 관람 기록을 담았다.
- * 관람 기록이 원본이고, 작품 요약(최근 관람일·대표 별점·플랫폼·관람 수)은 관람에서 계산한다.
- * TODO(MySQL): 백엔드가 준비되면 App에서 JdbcMovieRepository로 바꾸고 이 클래스는 테스트·데모용으로만 둔다.
- */
 public class SampleMovieRepository implements MovieRepository {
 
-    /**
-     * 샘플에는 처음에 실제 TMDB poster_path가 없어서 포스터 자리 색으로 보이도록 표시만 해 둔다.
-     * PosterLoader는 TMDB 형식("/xxxx.jpg")이 아닌 경로는 내려받지 않는다.
-     * TMDB 키가 있으면 SamplePosterResolver가 제목·연도로 찾아 applyTmdb()로 실제 경로와 장르를 채운다.
-     */
     public static final String SAMPLE_POSTER = "sample";
 
-    /** 작품 자체 정보(관람과 무관한 부분). */
     private record MovieInfo(long id, Long tmdbId, String title, Integer releaseYear, List<String> genres,
                              String posterPath) {
     }
@@ -50,7 +39,6 @@ public class SampleMovieRepository implements MovieRepository {
         this(true);
     }
 
-    /** @param withData false면 첫 실행(기록 0편) 상태로 시작한다. */
     public SampleMovieRepository(boolean withData) {
         if (!withData) {
             return;
@@ -106,10 +94,6 @@ public class SampleMovieRepository implements MovieRepository {
         movies.put(id, new MovieInfo(id, null, title, year, genres, posterPath));
     }
 
-    /**
-     * TMDB에서 찾은 ID·poster_path·장르를 작품에 붙인다(데모 데이터용). 없는 작품이면 무시한다.
-     * 장르가 비어 있으면 샘플 장르를 유지하고, 포스터 없음을 보여 주는 작품(null)은 그대로 둔다.
-     */
     public void applyTmdb(long movieId, long tmdbId, String posterPath, List<String> genres) {
         movies.computeIfPresent(movieId, (id, info) ->
                 new MovieInfo(id, tmdbId, info.title(), info.releaseYear(),
@@ -128,7 +112,6 @@ public class SampleMovieRepository implements MovieRepository {
                 .toList();
     }
 
-    /** 관람에서 작품 요약을 만든다. 대표 별점은 별점을 남긴 관람 중 가장 최근 것. */
     private Movie summarize(MovieInfo info) {
         List<Viewing> list = viewingsOf(info.id());
         Viewing latest = list.getFirst();

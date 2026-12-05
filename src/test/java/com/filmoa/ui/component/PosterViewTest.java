@@ -41,7 +41,6 @@ class PosterViewTest {
         view.paint(g);
         g.dispose();
 
-        // 링 바깥 가장자리에서 1px 안쪽보다 바깥에는 포스터 색이 비치면 안 된다
         var inside = new RoundRectangle2D.Double(SCALE, SCALE, (WIDTH - 2) * SCALE, (HEIGHT - 2) * SCALE,
                 14 * SCALE, 14 * SCALE);
         int leaked = 0;

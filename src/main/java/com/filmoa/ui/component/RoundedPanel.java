@@ -8,7 +8,6 @@ import java.awt.LayoutManager;
 import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 
-/** 둥근 모서리 배경(필터 패널·검색창·빈 상태 아이콘 칸). */
 public class RoundedPanel extends JPanel {
 
     private final int radius;

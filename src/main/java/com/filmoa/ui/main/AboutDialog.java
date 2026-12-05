@@ -31,10 +31,7 @@ import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * S05 앱 정보(JDialog, 도움말 › 앱 정보). 460×470, 크기 고정.
- * TMDB API 이용 조건에 따라 TMDB 로고와 출처 문구를 함께 보여 준다.
- */
+/** TMDB API 이용 조건에 따라 TMDB 로고와 출처 문구를 함께 보여 준다. */
 class AboutDialog extends JDialog {
 
     AboutDialog(Window owner) {
@@ -46,7 +43,6 @@ class AboutDialog extends JDialog {
         content.setBackground(BG_WINDOW);
         content.add(buildBody(), BorderLayout.CENTER);
         content.add(buildFooter(), BorderLayout.SOUTH);
-        // 디자인 창 470은 제목줄 32 포함
         content.setPreferredSize(new Dimension(460, 438));
         setContentPane(content);
 
@@ -84,7 +80,6 @@ class AboutDialog extends JDialog {
         return body;
     }
 
-    /** 회색 상자: TMDB 로고 + 출처 문구. */
     private JComponent buildAttribution() {
         RoundedPanel box = new RoundedPanel(new BorderLayout(12, 0), 10, BG_SUBTLE);
         box.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));

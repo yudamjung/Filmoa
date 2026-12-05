@@ -9,7 +9,6 @@ import java.awt.FlowLayout;
 import static com.filmoa.ui.theme.FilmoaColors.BG_CONTROL;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_LABEL;
 
-/** Figma 'Tag'(JLabel). 바탕 #EDEDF0, 모서리 5, 11 Bold #3A3A3C. 예: "2차 관람". */
 public class Tag extends RoundedPanel {
 
     private final JLabel label = new JLabel();

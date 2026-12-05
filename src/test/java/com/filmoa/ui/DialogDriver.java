@@ -11,16 +11,11 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/** 테스트용: 버튼을 눌러 모달 창이 뜨면 그 창을 조작한다. EDT에서 호출한다. */
 public final class DialogDriver {
 
     private DialogDriver() {
     }
 
-    /**
-     * action을 실행하는 동안 steps의 창이 차례로 뜨기를 기다려 조작한다. 모두 조작했으면 true.
-     * 2초 안에 못 찾으면 열려 있는 창을 닫아 테스트가 멈추지 않게 한다.
-     */
     public static boolean drive(Runnable action, List<Step> steps) {
         List<Step> remaining = new ArrayList<>(steps);
         long deadline = System.currentTimeMillis() + 2000 + steps.size() * 500L;

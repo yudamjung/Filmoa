@@ -1,10 +1,12 @@
 package com.filmoa.ui.main;
 
+import com.filmoa.data.DataAccessException;
 import com.filmoa.data.MovieRepository;
 import com.filmoa.model.Movie;
 import com.filmoa.model.Platform;
 import com.filmoa.model.StatsQuery;
 import com.filmoa.model.Viewing;
+import com.filmoa.ui.component.Popups;
 import com.filmoa.ui.component.EmptyStatePanel;
 import com.filmoa.ui.component.FilmoaButton;
 import com.filmoa.ui.component.PosterView;
@@ -49,11 +51,6 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 import static com.filmoa.ui.theme.FilmoaColors.hex;
 
-/**
- * S04 연도별 통계. 메인 창 CardLayout 안의 화면이라 크기는 메인 창과 같다.
- * 연도 선택 · 요약 숫자 3개 · 관람 달력(잔디) · 올해의 베스트 3 · 장르별 영화 수 · 플랫폼별 관람 횟수.
- * 기록이 없으면 빈 상태(내 영화로 가서 기록하기).
- */
 class StatsPanel extends JPanel {
 
     private static final String CARD_STATS = "stats";
@@ -90,11 +87,16 @@ class StatsPanel extends JPanel {
         add(empty, CARD_EMPTY);
     }
 
-    /** 저장소에서 다시 읽고 다시 계산한다(통계 탭으로 올 때마다). */
     void refresh() {
-        // TODO(MySQL): 집계 쿼리로 바꾸고 SwingWorker로 불러온다.
-        movies = repository.findAll();
-        viewings = repository.findAllViewings();
+        try {
+            List<Movie> freshMovies = repository.findAll();
+            List<Viewing> freshViewings = repository.findAllViewings();
+            movies = freshMovies;
+            viewings = freshViewings;
+        } catch (DataAccessException e) {
+            Popups.connectionLost(this);
+            return;
+        }
         List<Integer> years = StatsQuery.years(viewings);
         if (years.isEmpty()) {
             cards.show(this, CARD_EMPTY);
@@ -135,15 +137,12 @@ class StatsPanel extends JPanel {
         repaint();
     }
 
-    // ------------------------------------------------------------ 구성
-
     private JComponent buildStats() {
         ContentPanel content = new ContentPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setBackground(BG_WINDOW);
         content.setBorder(BorderFactory.createEmptyBorder(14, 24, 12, 24));
 
-        // 연도 선택
         yearCombo.setFont(FilmoaFonts.body());
         yearCombo.setForeground(TEXT_PRIMARY);
         yearCombo.setFocusable(false);
@@ -173,7 +172,6 @@ class StatsPanel extends JPanel {
         yearRow.add(label("관람일 기준 · 기록이 있는 연도만 고를 수 있어요", FilmoaFonts.caption(), TEXT_SECONDARY));
         yearRow.add(Box.createHorizontalGlue());
 
-        // 요약 숫자
         JPanel kpis = new JPanel(new GridLayout(1, 3, 14, 0));
         kpis.setOpaque(false);
         kpis.add(movieKpi);
@@ -181,14 +179,12 @@ class StatsPanel extends JPanel {
         kpis.add(ratingKpi);
         fixHeight(kpis);
 
-        // 관람 달력
         RoundedPanel heatCard = outlinedCard("관람 달력");
         heatCard.setBorder(BorderFactory.createEmptyBorder(12, 16, 8, 16));
         heatmap.setAlignmentX(LEFT_ALIGNMENT);
         heatCard.add(heatmap);
         fixHeight(heatCard);
 
-        // 아래 카드 3개
         bestList.setOpaque(false);
         bestList.setLayout(new BoxLayout(bestList, BoxLayout.Y_AXIS));
         bestList.setAlignmentX(LEFT_ALIGNMENT);
@@ -207,7 +203,6 @@ class StatsPanel extends JPanel {
             }
         };
         bottom.setOpaque(false);
-        // 카드마다 내용 높이가 달라서 위에 붙여 둔다(디자인처럼 카드 높이가 제각각).
         bottom.add(topAligned(bestCard));
         bottom.add(topAligned(genreCard));
         bottom.add(topAligned(platformCard));
@@ -256,7 +251,6 @@ class StatsPanel extends JPanel {
         return row;
     }
 
-    /** 흰 바탕 + #E5E5EA 테두리 카드(모서리 12, 여백 12/16, 제목 13 Bold, 간격 8). */
     private static RoundedPanel outlinedCard(String title) {
         RoundedPanel card = new RoundedPanel(null, 12, BG_WINDOW);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
@@ -295,7 +289,6 @@ class StatsPanel extends JPanel {
         return label;
     }
 
-    /** 요약 숫자 카드(#F5F5F7, 모서리 12, 여백 12/16). 숫자 24 Bold + 단위 13 + 보조 설명. */
     private static final class KpiCard extends RoundedPanel {
 
         private final JLabel value = label("0", FilmoaFonts.kpi(), TEXT_PRIMARY);
@@ -328,7 +321,6 @@ class StatsPanel extends JPanel {
         }
     }
 
-    /** 스크롤 본문: 폭은 창에 맞추되 잔디가 들어갈 최소 폭은 지킨다. */
     private static final class ContentPanel extends JPanel implements Scrollable {
 
         @Override

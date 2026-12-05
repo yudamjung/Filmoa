@@ -25,10 +25,6 @@ import static com.filmoa.ui.theme.FilmoaColors.BORDER_SUBTLE;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * S03 왼쪽 관람 기록 카드(JList + 커스텀 ListCellRenderer).
- * 날짜 13 Bold · N차 / 플랫폼 · 별점. 선택하면 #FBEDE7 바탕 + 앰버 테두리, 아니면 #E5E5EA 테두리. 카드 사이 8.
- */
 class ViewingCellRenderer implements ListCellRenderer<Viewing> {
 
     static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy.MM.dd");

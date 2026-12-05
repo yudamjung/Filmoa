@@ -22,16 +22,10 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_TERTIARY;
 import static com.filmoa.ui.theme.FilmoaColors.hex;
 
-/**
- * Figma 'Button' 컴포넌트. Medium: 높이 32·좌우 14·13px, Small: 높이 26·좌우 9·12px. 모서리 8, 아이콘 14·간격 6.
- * 비활성(setEnabled(false))이면 디자인의 Style=Disabled 모양(#F5F5F7 바탕, #8E8E93 글자)이 된다.
- * 주 버튼(PRIMARY)은 대화상자 오른쪽 끝에 하나만 둔다.
- */
 public class FilmoaButton extends JButton {
 
     public enum Kind { PRIMARY, SECONDARY, DANGER, DANGER_FILLED }
 
-    /** Medium 32(화면·대화상자), Compact 28(목록 머리 '관람 추가'), Small 26(팝업). */
     public enum Size { MEDIUM, COMPACT, SMALL }
 
     private final int height;
@@ -89,7 +83,6 @@ public class FilmoaButton extends JButton {
     private static String filled(String color) {
         return "background:" + color + "; foreground:" + hex(TEXT_ON_DARK) + "; borderColor:" + color + ";"
                 + "focusedBackground:" + color + "; focusedForeground:" + hex(TEXT_ON_DARK) + ";"
-                // 대화상자의 기본 버튼(Enter)이 돼도 FlatLaf 기본 버튼 모양으로 바뀌지 않게 같은 색을 준다.
                 + "default.background:" + color + "; default.foreground:" + hex(TEXT_ON_DARK) + ";"
                 + "default.borderColor:" + color + "; default.focusedBackground:" + color + ";"
                 + "default.focusedBorderColor:" + color + "; default.hoverBackground:darken(" + color + ",5%);"

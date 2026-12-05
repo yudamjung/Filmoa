@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * API 키·DB 접속 정보. 환경 변수를 먼저 보고, 없으면 실행 폴더의 .env 파일에서 읽는다.
- * .env는 git에 올리지 않는다(.gitignore). 예시는 .env.example 참고.
- */
 public final class AppConfig {
 
     public static final String TMDB_API_KEY = "TMDB_API_KEY";
@@ -29,7 +25,6 @@ public final class AppConfig {
         this.environment = environment;
     }
 
-    /** 실행 폴더의 .env와 시스템 환경 변수로 설정을 만든다. */
     public static AppConfig load() {
         return load(Path.of(".env"));
     }
@@ -46,7 +41,6 @@ public final class AppConfig {
         return new AppConfig(values, System.getenv());
     }
 
-    /** KEY=VALUE 줄을 읽는다. 빈 줄·# 주석은 건너뛰고, 값의 따옴표는 벗긴다. */
     static Map<String, String> parse(List<String> lines) {
         Map<String, String> values = new HashMap<>();
         for (String raw : lines) {
@@ -72,7 +66,6 @@ public final class AppConfig {
         return values;
     }
 
-    /** 값이 비어 있으면 Optional.empty(). */
     public Optional<String> get(String key) {
         String value = environment.get(key);
         if (value == null || value.isBlank()) {
@@ -101,14 +94,12 @@ public final class AppConfig {
         return get(DB_PASSWORD);
     }
 
-    /** DB 연결에 필요한 값(URL·계정)이 다 있는지. 비밀번호는 빈 값일 수도 있어 보지 않는다. */
     public boolean hasDatabase() {
         return dbUrl().isPresent() && dbUser().isPresent();
     }
 
     @Override
     public String toString() {
-        // 값은 절대 출력하지 않는다.
         return "AppConfig[tmdbApiKey=" + (tmdbApiKey().isPresent() ? "set" : "missing")
                 + ", db=" + (hasDatabase() ? "set" : "missing") + "]";
     }

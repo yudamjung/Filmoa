@@ -23,7 +23,6 @@ import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_LABEL;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 
-/** 상단 [내 영화 | 통계] 전환. JToggleButton ×2 + ButtonGroup → CardLayout 전환. */
 public class SegmentedControl extends RoundedPanel {
 
     private final List<Segment> segments = new ArrayList<>();
@@ -48,7 +47,6 @@ public class SegmentedControl extends RoundedPanel {
         this.onChange = onChange;
     }
 
-    /** 메뉴(보기 › 내 영화/통계)에서 바꿀 때 쓴다. 리스너는 부르지 않는다. */
     public void setSelectedIndex(int index) {
         segments.get(index).setSelected(true);
     }
@@ -85,7 +83,6 @@ public class SegmentedControl extends RoundedPanel {
                 g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 boolean on = isSelected();
                 if (on) {
-                    // 그림자 0 1 2 rgba(0,0,0,.12)
                     g2.setColor(new Color(0, 0, 0, 30));
                     g2.fill(new RoundRectangle2D.Float(0, 1, getWidth(), getHeight() - 1, 14, 14));
                     g2.setColor(BG_WINDOW);

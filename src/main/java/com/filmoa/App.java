@@ -14,7 +14,6 @@ import com.filmoa.ui.theme.FilmoaFonts;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 
-
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.awt.Insets;
@@ -32,13 +31,8 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * Filmoa 실행 진입점.
- * 실행 인자: --empty 기록 0편(첫 실행) 화면, --simulate-db-error DB 연결 실패(P9) 팝업 확인.
- */
 public final class App {
 
-    /** 앱 정보(S05)에 보이는 버전. build.gradle.kts의 version과 맞춘다. */
     public static final String VERSION = "1.0";
 
     private App() {
@@ -49,13 +43,12 @@ public final class App {
         List<String> options = Arrays.asList(args);
         boolean empty = options.contains("--empty");
 
-        AppConfig config = AppConfig.load(); // .env 또는 환경 변수 (값은 로그에 남기지 않는다)
+        AppConfig config = AppConfig.load();
         System.out.println("[Filmoa] " + config);
 
         FilmoaFonts.load();
         setupLookAndFeel();
 
-        // TODO(MySQL): config.hasDatabase()이면 new JdbcMovieRepository(config.dbUrl(), config.dbUser(), config.dbPassword())를 쓴다.
         TmdbClient tmdb = config.tmdbApiKey().map(key -> new TmdbClient(key, config.tmdbLanguage())).orElse(null);
         // S02 검색 칸. 키가 없으면 검색 칸 없이 직접 입력만 한다.
         if (tmdb != null) {
@@ -64,7 +57,7 @@ public final class App {
         MovieRepository repository;
         try {
             if (options.contains("--simulate-db-error")) {
-                throw new DataAccessException("simulated connection failure"); // P9 확인용
+                throw new DataAccessException("simulated connection failure");
             }
             if (config.hasDatabase()) {
                 repository = new JdbcMovieRepository(
@@ -88,7 +81,6 @@ public final class App {
         SwingUtilities.invokeLater(() -> {
             MainFrame frame = new MainFrame(ready);
             frame.setVisible(true);
-            // 데모 데이터는 poster_path가 없으므로 TMDB 키가 있으면 제목·연도로 찾아 실제 포스터와 장르를 붙인다.
             if (tmdb != null && ready instanceof SampleMovieRepository sample) {
                 SamplePosterResolver.resolveInBackground(sample, tmdb, frame::reloadMovies);
             }
@@ -111,7 +103,6 @@ public final class App {
         UIManager.put("ScrollBar.thumbInsets", new Insets(2, 2, 2, 2));
         UIManager.put("ScrollBar.track", BG_WINDOW);
 
-        // 메뉴 바 (#FAFAFA, 아래선 #E5E5EA)
         UIManager.put("MenuBar.background", BG_MENUBAR);
         UIManager.put("MenuBar.borderColor", BORDER_SUBTLE);
         UIManager.put("MenuBar.hoverBackground", BORDER_SUBTLE);

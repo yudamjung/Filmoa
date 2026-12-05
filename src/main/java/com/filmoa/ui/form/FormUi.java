@@ -20,7 +20,6 @@ import java.awt.Dimension;
 
 import static com.filmoa.ui.theme.FilmoaColors.*;
 
-/** S02·S03-1 폼에서 함께 쓰는 모양(제목·라벨·입력 칸·안내 띠·아래 버튼 줄). */
 final class FormUi {
 
     private FormUi() {
@@ -33,7 +32,6 @@ final class FormUi {
         return panel;
     }
 
-    /** 세로 열에 왼쪽 정렬로 넣는다. 높이는 늘어나지 않는다. */
     static void stack(JPanel column, JComponent child, int gapAfter) {
         JPanel holder = new JPanel(new BorderLayout()) {
             @Override
@@ -61,7 +59,6 @@ final class FormUi {
         return text(value, FilmoaFonts.h4(), TEXT_PRIMARY);
     }
 
-    /** 칸 이름. 필수면 앰버 별표. */
     static JLabel fieldLabel(String name, boolean required) {
         String html = required ? "<html>" + name + " <font color='" + hex(TEXT_ACCENT) + "'>*</font></html>" : name;
         return text(html, FilmoaFonts.label(), TEXT_LABEL);
@@ -80,7 +77,6 @@ final class FormUi {
         field.setPreferredSize(new Dimension(80, 32));
     }
 
-    /** 오류가 있으면 칸에 빨간 테두리·바탕을, 아래에 문구를 보인다. */
     static void showError(JComponent input, JLabel label, String message) {
         boolean error = message != null;
         input.putClientProperty(FlatClientProperties.OUTLINE, error ? BORDER_DANGER : null);
@@ -98,7 +94,6 @@ final class FormUi {
         return panel;
     }
 
-    /** 아래 버튼 줄(높이 60): 필수 입력 안내 + 취소·저장. */
     static JPanel footer(String required, Runnable onCancel, Runnable onSave) {
         JPanel footer = new JPanel();
         footer.setLayout(new BoxLayout(footer, BoxLayout.X_AXIS));

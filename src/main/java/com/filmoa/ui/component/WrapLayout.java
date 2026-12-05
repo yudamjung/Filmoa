@@ -6,7 +6,6 @@ import java.awt.Dimension;
 import java.awt.Insets;
 import java.awt.LayoutManager;
 
-/** 왼쪽부터 채우고 넘치면 다음 줄로 내리는 레이아웃(장르 칩). FlowLayout과 달리 바깥 여백을 두지 않는다. */
 public class WrapLayout implements LayoutManager {
 
     private final int hgap;

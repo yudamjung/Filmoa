@@ -12,11 +12,7 @@ import com.filmoa.model.Viewing;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * 작품·관람 기록 저장소. 실패하면 DataAccessException을 던진다.
- * TODO(MySQL): JdbcMovieRepository로 구현한다. 접속 정보는 AppConfig(.env 또는 환경 변수)에서 받고,
- * 화면에서는 SwingWorker로 호출해 EDT를 막지 않는다.
- */
+/** 작품·관람 기록 저장소. 실패하면 DataAccessException을 던진다. */
 public interface MovieRepository {
 
     /** 메인 화면에 보일 모든 작품(작품별 최근 관람·대표 별점·관람 횟수 집계 포함). */
@@ -27,7 +23,6 @@ public interface MovieRepository {
     /** 한 작품의 관람 기록, 최근 관람부터. */
     List<Viewing> findViewings(long movieId);
 
-    /** 모든 관람 기록(통계용). */
     List<Viewing> findAllViewings();
     
     List<String> allGenres();

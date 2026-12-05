@@ -1,6 +1,5 @@
 package com.filmoa.model;
 
-/** 관람 플랫폼. 칩 순서는 이 선언 순서를 따른다. */
 public enum Platform {
     NETFLIX("넷플릭스"),
     DISNEY_PLUS("디즈니+"),

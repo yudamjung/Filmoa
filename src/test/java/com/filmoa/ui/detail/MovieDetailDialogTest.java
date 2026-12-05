@@ -40,7 +40,6 @@ class MovieDetailDialogTest {
         });
     }
 
-    /** 상세의 버튼을 누른 뒤 뜨는 창(type)을 조작한다. */
     private static boolean clickAndDrive(MovieDetailDialog detail, String label, Class<? extends JDialog> type,
                                          Consumer<JDialog> operate) {
         return DialogDriver.drive(() -> DialogDriver.button(detail.getContentPane(), label).doClick(0),
@@ -93,6 +92,29 @@ class MovieDetailDialogTest {
             assertTrue(opened, "작품 정보 수정 창");
             assertEquals("Inception", repo.findById(1).orElseThrow().title());
             assertEquals(2, repo.findViewings(1).size());
+        });
+    }
+
+    @Test
+    void lostConnectionShowsPopupInsteadOfOpeningDetail() throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless());
+        SampleMovieRepository broken = new SampleMovieRepository(true) {
+            @Override
+            public java.util.Optional<com.filmoa.model.Movie> findById(long id) {
+                throw new com.filmoa.data.DataAccessException("connection lost");
+            }
+        };
+        SwingUtilities.invokeAndWait(() -> {
+            FilmoaFonts.load();
+            FlatLightLaf.setup();
+            boolean[] changed = new boolean[1];
+            boolean warned = DialogDriver.drive(() -> changed[0] = MovieDetailDialog.open(null, broken, 1),
+                    List.of(new Step(d -> "DB 연결이 끊겼어요".equals(d.getTitle()),
+                            d -> DialogDriver.button(d.getContentPane(), "확인").doClick(0))));
+            assertTrue(warned, "연결 끊김 팝업");
+            assertTrue(!changed[0]);
+            assertTrue(java.util.Arrays.stream(java.awt.Window.getWindows())
+                    .noneMatch(w -> w instanceof MovieDetailDialog && w.isShowing()), "상세 창은 열리지 않는다");
         });
     }
 }

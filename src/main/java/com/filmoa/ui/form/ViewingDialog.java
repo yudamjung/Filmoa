@@ -16,7 +16,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Window;
 
-/** S03-1 관람 추가·수정(모달 520×640, 크기 고정). */
 public class ViewingDialog extends JDialog {
     private final MovieRepository repo;
     private final Movie movie;
@@ -86,7 +85,7 @@ public class ViewingDialog extends JDialog {
             dispose();
         } catch (DataAccessException ex) {
             System.err.println("[Filmoa] 저장 실패: " + ex.getMessage() + " / " + ex.getCause());
-            Popups.saveFailed(this); // P7
+            Popups.saveFailed(this);
         }
     }
 
@@ -94,7 +93,6 @@ public class ViewingDialog extends JDialog {
         return saved;
     }
 
-    /** 추가하거나 고친 관람 ID. 저장하지 않았으면 null. */
     public Long savedViewingId() {
         return savedViewingId;
     }

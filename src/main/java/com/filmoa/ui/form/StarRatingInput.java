@@ -19,7 +19,7 @@ import static com.filmoa.ui.theme.FilmoaColors.*;
 public class StarRatingInput extends JPanel {
 
     private static final int SIZE = 22;
-    private static final int STEP = SIZE + 2; // StarRating의 별 간격
+    private static final int STEP = SIZE + 2;
 
     private Double rating = null; // 0.5 ~ 5.0 (미입력 시 null)
     private final StarRating stars = new StarRating(SIZE);
