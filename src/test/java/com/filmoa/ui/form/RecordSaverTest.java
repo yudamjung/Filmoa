@@ -1,6 +1,7 @@
 package com.filmoa.ui.form;
 
 import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.TestMovies;
 import com.filmoa.model.MovieDraft;
 import com.filmoa.model.Platform;
 import com.filmoa.model.ViewingDraft;
@@ -20,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RecordSaverTest {
 
-    private final SampleMovieRepository repo = new SampleMovieRepository(true);
+    private final SampleMovieRepository repo = TestMovies.repository();
     private final ViewingDraft viewing =
             new ViewingDraft(LocalDate.of(2026, 12, 1), Platform.NETFLIX, 8, "세 번째", null);
     private final List<Duplicate> asked = new ArrayList<>();
@@ -82,7 +83,7 @@ class RecordSaverTest {
 
     @Test
     void sameTmdbMovieCannotBeSavedAsNew() {
-        repo.applyTmdb(1, 27205, "/a.jpg", List.of());
+        repo.updateMovie(1, movie("인셉션", 2010, 27205L));
 
         OptionalLong id = RecordSaver.save(repo, movie("Inception", 2010, 27205L), viewing, answer(Choice.SAVE_AS_NEW));
 

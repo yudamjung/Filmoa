@@ -1,6 +1,6 @@
 package com.filmoa.model;
 
-import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.TestMovies;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MovieQueryTest {
 
-    private final List<Movie> movies = new SampleMovieRepository().findAll();
+    private final List<Movie> movies = TestMovies.repository().findAll();
 
     private static List<String> titles(List<Movie> movies) {
         return movies.stream().map(Movie::title).toList();

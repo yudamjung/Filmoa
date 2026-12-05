@@ -1,6 +1,7 @@
 package com.filmoa.ui.form;
 
 import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.TestMovies;
 import com.filmoa.model.Movie;
 import com.filmoa.model.Platform;
 import com.filmoa.tmdb.TmdbMovie;
@@ -35,7 +36,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class RecordFormTest {
 
-    private final SampleMovieRepository repo = new SampleMovieRepository(true);
+    private final SampleMovieRepository repo = TestMovies.repository();
 
     @BeforeEach
     void lookAndFeel() throws Exception {
