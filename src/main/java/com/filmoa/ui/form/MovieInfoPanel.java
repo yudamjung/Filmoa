@@ -183,7 +183,7 @@ public class MovieInfoPanel extends JPanel {
     private static JPanel genreChip(String genre) {
         RoundedPanel chip = new RoundedPanel(new BorderLayout(), 12, BG_INVERSE);
         chip.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
-        chip.add(FormUi.text(genre, FilmoaFonts.captionSmallStrong(), TEXT_ON_DARK));
+        chip.add(FormUi.text(genre, FilmoaFonts.captionSmallStrong(), TEXT_ON_INVERSE));
         chip.setPreferredSize(new Dimension(chip.getPreferredSize().width, 24));
         return chip;
     }

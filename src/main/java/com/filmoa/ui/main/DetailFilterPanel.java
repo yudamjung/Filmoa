@@ -6,7 +6,7 @@ import com.filmoa.ui.component.FilmoaButton;
 import com.filmoa.ui.component.RoundedPanel;
 import com.filmoa.ui.component.WrapLayout;
 import com.filmoa.ui.theme.FilmoaFonts;
-import com.formdev.flatlaf.FlatClientProperties;
+import com.filmoa.ui.theme.FilmoaTheme;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 
 import static com.filmoa.ui.theme.FilmoaColors.BG_SUBTLE;
+import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
 import static com.filmoa.ui.theme.FilmoaColors.BORDER_DEFAULT;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_LABEL;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
@@ -184,8 +185,8 @@ class DetailFilterPanel extends RoundedPanel {
         combo.setFont(FilmoaFonts.body());
         combo.setForeground(TEXT_PRIMARY);
         combo.setFocusable(false);
-        combo.putClientProperty(FlatClientProperties.STYLE,
-                "arc:8; background:#FFFFFF; buttonBackground:#FFFFFF; buttonArrowColor:" + hex(TEXT_SECONDARY)
+        FilmoaTheme.style(combo, () ->
+                "arc:8; background:" + hex(BG_WINDOW) + "; buttonBackground:" + hex(BG_WINDOW) + "; buttonArrowColor:" + hex(TEXT_SECONDARY)
                         + "; borderColor:" + hex(BORDER_DEFAULT) + "; padding:0,4,0,4;");
     }
 

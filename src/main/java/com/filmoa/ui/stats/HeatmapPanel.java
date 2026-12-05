@@ -28,8 +28,8 @@ import static com.filmoa.ui.theme.FilmoaColors.HEAT_0;
 import static com.filmoa.ui.theme.FilmoaColors.HEAT_1;
 import static com.filmoa.ui.theme.FilmoaColors.HEAT_2;
 import static com.filmoa.ui.theme.FilmoaColors.HEAT_3;
-import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK;
-import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK_MUTED;
+import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_INVERSE;
+import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_INVERSE_MUTED;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
 public class HeatmapPanel extends JComponent {
@@ -202,10 +202,10 @@ public class HeatmapPanel extends JComponent {
         g2.fill(new RoundRectangle2D.Float(x, y, width, height, 16, 16));
         int baseline = y + (height - strong.getHeight()) / 2 + strong.getAscent();
         g2.setFont(FilmoaFonts.captionSmallStrong());
-        g2.setColor(TEXT_ON_DARK);
+        g2.setColor(TEXT_ON_INVERSE);
         g2.drawString(date, x + 10, baseline);
         g2.setFont(FilmoaFonts.captionSmall());
-        g2.setColor(TEXT_ON_DARK_MUTED);
+        g2.setColor(TEXT_ON_INVERSE_MUTED);
         g2.drawString(rest, x + 10 + strong.stringWidth(date), baseline);
     }
 

@@ -7,6 +7,7 @@ import com.filmoa.ui.theme.FilmoaColors;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.filmoa.ui.theme.FilmoaIcons;
 import com.formdev.flatlaf.FlatClientProperties;
+import com.filmoa.ui.theme.FilmoaTheme;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -93,7 +94,7 @@ public class TmdbSearchPanel extends JPanel {
         field.setFont(FilmoaFonts.body());
         field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "TMDB에서 영화 제목 검색");
         field.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, FilmoaIcons.search());
-        field.putClientProperty(FlatClientProperties.STYLE, "arc:8; placeholderForeground:" + hex(TEXT_PLACEHOLDER));
+        FilmoaTheme.style(field, () -> "arc:8; placeholderForeground:" + hex(TEXT_PLACEHOLDER));
         field.setPreferredSize(new Dimension(100, 32));
         button.addActionListener(e -> search());
         field.addActionListener(e -> {

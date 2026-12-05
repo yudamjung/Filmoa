@@ -1,7 +1,8 @@
 package com.filmoa.ui.component;
 
 import com.filmoa.ui.theme.FilmoaFonts;
-import com.formdev.flatlaf.FlatClientProperties;
+import com.filmoa.ui.theme.FilmoaColors;
+import com.filmoa.ui.theme.FilmoaTheme;
 
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -63,7 +64,7 @@ public class FilmoaButton extends JButton {
         }
         setIconTextGap(6);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        putClientProperty(FlatClientProperties.STYLE, style(kind));
+        FilmoaTheme.style(this, () -> style(kind));
     }
 
     private static String style(Kind kind) {
@@ -95,7 +96,7 @@ public class FilmoaButton extends JButton {
                 + "focusedBackground:" + hex(BG_WINDOW) + "; focusedForeground:" + textColor + ";"
                 + "default.background:" + hex(BG_WINDOW) + "; default.foreground:" + textColor + ";"
                 + "default.borderColor:" + hex(BORDER_DEFAULT) + "; default.focusedBackground:" + hex(BG_WINDOW) + ";"
-                + "hoverBackground:" + hex(BG_SUBTLE) + "; pressedBackground:darken(" + hex(BG_SUBTLE) + ",4%);";
+                + "hoverBackground:" + hex(BG_SUBTLE) + "; pressedBackground:" + (FilmoaColors.isDark() ? "lighten(" : "darken(") + hex(BG_SUBTLE) + ",4%);";
     }
 
     @Override
