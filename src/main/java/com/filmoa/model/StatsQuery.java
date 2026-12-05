@@ -72,8 +72,11 @@ public final class StatsQuery {
             days.computeIfAbsent(v.watchedOn(), d -> new Day(d, new ArrayList<>())).movies().add(byId.get(v.movieId()));
         }
 
-        List<Best> best = lastOfMovie.values().stream()
-                .filter(Viewing::hasRating)
+        // 작품별 그해 별점: 그해 관람 중 별점을 남긴 가장 최근 것(목록의 연도 카드와 같은 규칙)
+        Map<Long, Viewing> lastRatedOfMovie = new LinkedHashMap<>();
+        inYear.stream().filter(Viewing::hasRating).forEach(v -> lastRatedOfMovie.put(v.movieId(), v));
+
+        List<Best> best = lastRatedOfMovie.values().stream()
                 .sorted(Comparator.comparing(Viewing::rating).reversed()
                         .thenComparing(Comparator.comparing(Viewing::watchedOn).reversed()))
                 .limit(3)
