@@ -18,6 +18,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 
@@ -98,6 +99,11 @@ public class PosterView extends JComponent {
             int w = getWidth();
             int h = getHeight();
             Shape shape = new RoundRectangle2D.Float(0, 0, w, h, arc, arc);
+            Shape unclipped = g2.getClip();
+            if (selected) {
+                // 포스터 가장자리를 링 밑에 숨긴다. 같은 외곽선에 겹쳐 그리면 모서리·가장자리로 포스터가 비어져 나온다.
+                g2.clip(inset(w, h, 1));
+            }
 
             if (!movie.hasPoster()) {
                 paintNoPoster(g2, w, h);
@@ -114,13 +120,20 @@ public class PosterView extends JComponent {
             }
 
             if (selected) {
+                g2.setClip(unclipped);
+                Area ring = new Area(shape);
+                ring.subtract(new Area(inset(w, h, 2)));
                 g2.setColor(BORDER_ACCENT);
-                g2.setStroke(new BasicStroke(2f));
-                g2.draw(new RoundRectangle2D.Float(1, 1, w - 2, h - 2, arc + 2, arc + 2));
+                g2.fill(ring);
             }
         } finally {
             g2.dispose();
         }
+    }
+
+    /** 칸 외곽선에서 d만큼 안쪽으로 들어온, 모서리가 같은 중심을 갖는 둥근 사각형. */
+    private Shape inset(int w, int h, int d) {
+        return new RoundRectangle2D.Float(d, d, w - 2 * d, h - 2 * d, arc - 2 * d, arc - 2 * d);
     }
 
     private void paintNoPoster(Graphics2D g2, int w, int h) {
