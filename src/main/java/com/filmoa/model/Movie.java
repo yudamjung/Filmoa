@@ -44,7 +44,6 @@ public record Movie(
                 : watches.stream().sorted(Comparator.comparing(Watch::date).reversed()).toList();
     }
 
-    /** 관람 한 번의 날짜와 별점(별점이 없으면 null). */
     public record Watch(LocalDate date, Double rating) {
         public Watch {
             Objects.requireNonNull(date, "date");
@@ -60,7 +59,6 @@ public record Movie(
                 .orElse(null);
     }
 
-    /** 관람일을 따로 모르면 최근 관람일 하나만 가진다(미리보기 등). */
     public Movie(long id, Long tmdbId, String title, Integer releaseYear, List<String> genres, LocalDate lastWatchedOn,
                  Double rating, Set<Platform> platforms, int watchCount, String posterPath) {
         this(id, tmdbId, title, releaseYear, genres, lastWatchedOn, rating, platforms, watchCount, posterPath, null);

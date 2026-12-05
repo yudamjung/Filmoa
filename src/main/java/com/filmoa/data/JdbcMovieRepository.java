@@ -37,9 +37,8 @@ public class JdbcMovieRepository implements MovieRepository {
         this.user = user;
         this.password = (password == null) ? "" : password;
 
-        // 시작 시 연결 테스트 (실패 시 App.java에서 P9 팝업 후 종료)
-        try (Connection conn = connect()) {
-            // 연결 확인 완료
+        try {
+            connect().close();
         } catch (SQLException e) {
             throw new DataAccessException("MySQL 데이터베이스에 연결할 수 없습니다.", e);
         }
@@ -78,10 +77,8 @@ public class JdbcMovieRepository implements MovieRepository {
                 return List.of();
             }
 
-            // 1. 작품별 장르 조회
             Map<Long, List<String>> genresByMovie = loadGenresMap(conn);
 
-            // 2. 전체 관람 기록 조회 (최신순)
             List<Viewing> allViewings = loadAllViewings(conn);
             Map<Long, List<Viewing>> viewingsByMovie = new LinkedHashMap<>();
             for (Viewing v : allViewings) {
@@ -198,10 +195,8 @@ public class JdbcMovieRepository implements MovieRepository {
                     }
                 }
 
-                // 장르 연결 저장
                 replaceMovieGenres(conn, movieId, movie.genres());
 
-                // 첫 관람 기록 저장
                 try (PreparedStatement ps = conn.prepareStatement(insertViewingSql)) {
                     ps.setLong(1, movieId);
                     ps.setDate(2, Date.valueOf(firstViewing.watchedOn()));
@@ -374,8 +369,6 @@ public class JdbcMovieRepository implements MovieRepository {
                 .filter(m -> Objects.equals(m.releaseYear(), year))
                 .findFirst();
     }
-
-    // --- 내부 보조 메서드 ---
 
     private void replaceMovieGenres(Connection conn, long movieId, List<String> genreNames) throws SQLException {
         try (PreparedStatement del = conn.prepareStatement("DELETE FROM movie_genre WHERE movie_id = ?")) {

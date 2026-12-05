@@ -77,7 +77,7 @@ class SampleMovieRepositoryTest {
     void applyTmdbKeepsMovieWithoutPoster() {
         repository.applyTmdb(9, 1, "/poster.jpg", List.of("드라마"));
         Movie movie = repository.findById(9).orElseThrow();
-        assertNull(movie.posterPath()); // 포스터 없는 작품의 데모는 그대로 둔다
+        assertNull(movie.posterPath());
         assertEquals(List.of("드라마"), movie.genres());
     }
 }

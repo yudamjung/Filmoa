@@ -22,7 +22,7 @@ import java.util.Optional;
 
 import static com.filmoa.ui.theme.FilmoaColors.*;
 
-/** S02 작품 정보 수정(모달 520×640, 크기 고정). 관람 기록은 여기서 고치지 않는다. */
+/** 작품 정보만 고친다. 관람 기록은 여기서 고치지 않는다. */
 public class EditMovieDialog extends JDialog {
 
     private final MovieRepository repo;
@@ -87,7 +87,7 @@ public class EditMovieDialog extends JDialog {
         try {
             Optional<Movie> other = conflict(draft);
             if (other.isPresent()) {
-                showConflict(other.get()); // P3
+                showConflict(other.get());
                 return;
             }
             repo.updateMovie(movie.id(), draft);
@@ -95,7 +95,7 @@ public class EditMovieDialog extends JDialog {
             dispose();
         } catch (DataAccessException ex) {
             System.err.println("[Filmoa] 수정 실패: " + ex.getMessage() + " / " + ex.getCause());
-            Popups.saveFailed(this); // P7
+            Popups.saveFailed(this);
         }
     }
 

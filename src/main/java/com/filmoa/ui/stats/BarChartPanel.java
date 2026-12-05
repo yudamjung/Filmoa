@@ -17,10 +17,6 @@ import static com.filmoa.ui.theme.FilmoaColors.BG_CONTROL;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * 가로 막대 차트(장르별 영화 수·플랫폼별 관람 횟수). paintComponent로 직접 그린다.
- * 라벨 12 · 막대 높이 8, 모서리 4, 트랙 #EDEDF0, 채움 #C4461A(최댓값 대비) · 오른쪽 숫자 12 #6E6E73.
- */
 public class BarChartPanel extends JComponent {
 
     private static final int ROW = 22;

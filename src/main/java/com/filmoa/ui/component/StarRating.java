@@ -7,10 +7,6 @@ import javax.swing.JComponent;
 import java.awt.Dimension;
 import java.awt.Graphics;
 
-/**
- * StarRatingPanel(읽기 전용). 별 5개를 0.5 단위로 Full / Half / Empty로 그린다. 별 사이 2px.
- * 별점이 없으면(null) 빈 별 5개.
- */
 public class StarRating extends JComponent {
 
     private static final int GAP = 2;

@@ -15,14 +15,8 @@ import java.awt.event.ComponentEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 줄바꿈되는 읽기 전용 글(팝업 설명·리뷰 본문 등).
- * 한국어는 띄어쓰기 단위로 줄을 바꾸고(낱글자 단위로 끊지 않음), Figma의 줄간격(예: 160%)을 그대로 맞춘다.
- * 폭이 정해지면 높이가 따라 바뀐다.
- */
 public class TextBlock extends JComponent {
 
-    /** 측정과 그리기를 같은 조건(안티앨리어싱 + 소수 단위 글자폭)으로 맞춘다. 다르면 줄 끝이 잘린다. */
     private static final FontRenderContext FRC = new FontRenderContext(null, true, true);
 
     private final String text;
@@ -32,10 +26,6 @@ public class TextBlock extends JComponent {
     private int fixedWidth = -1;
     private int lastWidth = -1;
 
-    /**
-     * @param lineHeight 글자 크기 대비 줄 높이(예: 1.6)
-     * @param alignment  StyleConstants.ALIGN_LEFT 또는 ALIGN_CENTER
-     */
     public TextBlock(String text, Font font, Color color, float lineHeight, int alignment) {
         this.text = text;
         this.color = color;
@@ -48,13 +38,12 @@ public class TextBlock extends JComponent {
             public void componentResized(ComponentEvent e) {
                 if (getWidth() != lastWidth) {
                     lastWidth = getWidth();
-                    revalidate(); // 폭이 바뀌면 줄 수(=높이)도 바뀐다
+                    revalidate();
                 }
             }
         });
     }
 
-    /** 폭을 고정한다(팝업처럼 폭이 정해진 곳). 고정한 크기를 돌려준다. */
     public Dimension preferredSizeForWidth(int width) {
         fixedWidth = width;
         return getPreferredSize();
@@ -79,7 +68,6 @@ public class TextBlock extends JComponent {
         return (int) Math.ceil(widest) + 1;
     }
 
-    /** 띄어쓰기 단위로 줄을 나눈다. 한 단어가 폭보다 길면 글자 단위로 자른다. */
     List<String> lines(int width) {
         List<String> lines = new ArrayList<>();
         for (String paragraph : text.split("\n", -1)) {
@@ -99,7 +87,6 @@ public class TextBlock extends JComponent {
                     lines.add(line.toString());
                     line.setLength(0);
                 }
-                // 단어 하나가 너무 길면 글자 단위로
                 for (char ch : word.toCharArray()) {
                     if (!line.isEmpty() && measure(line.toString() + ch) > width) {
                         lines.add(line.toString());

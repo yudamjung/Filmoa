@@ -11,7 +11,6 @@ import java.util.List;
 import static com.filmoa.ui.theme.FilmoaColors.BG_DANGER_SUBTLE;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_DANGER;
 
-/** S02·S03-1 대화상자가 함께 쓰는 동작. */
 final class FormSupport {
 
     private FormSupport() {
@@ -26,7 +25,6 @@ final class FormSupport {
         }
     }
 
-    /** 맨 위 오류 요약 띠. 오류가 없으면 숨긴다. */
     static void showSummary(JPanel slot, int errors) {
         slot.removeAll();
         if (errors > 0) {
@@ -38,7 +36,6 @@ final class FormSupport {
         slot.repaint();
     }
 
-    /** 팝업에 쓰는 '제목'(연도). */
     static String displayName(Movie movie) {
         return "‘" + movie.title() + "’" + (movie.releaseYear() == null ? "" : "(" + movie.releaseYear() + ")");
     }

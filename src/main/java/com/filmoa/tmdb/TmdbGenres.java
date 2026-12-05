@@ -17,7 +17,6 @@ public final class TmdbGenres {
     private TmdbGenres() {
     }
 
-    /** 모르는 ID는 뺀다. */
     public static List<String> names(List<Integer> ids) {
         return ids.stream().map(NAMES::get).filter(Objects::nonNull).toList();
     }

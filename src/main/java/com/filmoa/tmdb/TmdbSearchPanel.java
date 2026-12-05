@@ -50,13 +50,8 @@ import java.util.function.Consumer;
 
 import static com.filmoa.ui.theme.FilmoaColors.*;
 
-/**
- * S02 영화 정보 위쪽의 TMDB 검색. 입력을 잠깐 멈추거나 Enter·[검색]을 누르면 SwingWorker로 찾고,
- * 결과는 검색창 바로 아래 JPopupMenu(JList)에 보인다. 상태 안내는 Figma 'S02 TMDB 검색 상태'를 따른다.
- */
 public class TmdbSearchPanel extends JPanel {
 
-    /** 검색을 해 주는 쪽. 앱에서는 TmdbClient, 테스트에서는 가짜 목록. 백그라운드 스레드에서 부른다. */
     @FunctionalInterface
     public interface Source {
         List<TmdbMovie> search(String query) throws Exception;
@@ -82,7 +77,6 @@ public class TmdbSearchPanel extends JPanel {
     private int generation;
     private boolean choosing;
 
-    /** App이 시작할 때 한 번 정한다. TMDB 키가 없으면 null로 두고, 그때는 검색 칸을 만들지 않는다. */
     public static void setDefaultSource(Source source) {
         defaultSource = source;
     }
@@ -144,8 +138,6 @@ public class TmdbSearchPanel extends JPanel {
             }
         });
 
-        // Tab·클릭으로 검색 칸을 떠나면 결과 창을 닫는다. 열어 두면 아래 제목·연도 칸을 가려
-        // 그 칸을 누른 클릭이 결과 선택으로 들어가고, 방향키도 결과 창이 가져간다.
         field.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent e) {
@@ -171,7 +163,6 @@ public class TmdbSearchPanel extends JPanel {
         buildPopup();
     }
 
-    /** 결과를 고르면 EDT에서 부른다. */
     public void onSelect(Consumer<TmdbMovie> listener) {
         this.listener = listener;
     }
@@ -180,7 +171,7 @@ public class TmdbSearchPanel extends JPanel {
         if (choosing) {
             return;
         }
-        generation++; // 입력이 바뀌면 진행 중인 검색 결과는 버린다
+        generation++;
         popup.setVisible(false);
         showStatus(null);
         if (field.getText().strip().length() >= AUTO_SEARCH_MIN_LENGTH) {
@@ -239,7 +230,6 @@ public class TmdbSearchPanel extends JPanel {
         list.ensureIndexIsVisible(0);
         scroll.setPreferredSize(new Dimension(Math.max(field.getWidth() + button.getWidth() + 6, 380) - 12,
                 Math.min(found.size(), VISIBLE_ROWS) * ROW_HEIGHT + 2));
-        // 결과가 오기 전에 다른 칸으로 옮겨 갔으면 결과 창을 띄우지 않는다(검색 칸에 돌아와 Enter로 다시 볼 수 있다)
         if (field.isShowing() && !focusMovedAway()) {
             popup.pack();
             popup.show(field, 0, field.getHeight() + 4);
@@ -247,7 +237,6 @@ public class TmdbSearchPanel extends JPanel {
         }
     }
 
-    /** 사용자가 검색 칸·[검색] 말고 다른 칸으로 옮겨 갔는지. */
     private boolean focusMovedAway() {
         Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         return owner != null && owner != field && owner != button;
@@ -268,7 +257,6 @@ public class TmdbSearchPanel extends JPanel {
         listener.accept(movie);
     }
 
-    /** 고른 영화의 포스터를 받지 못했을 때의 안내. */
     public void showPosterFailed() {
         showStatus(banner(BG_WARNING_SUBTLE, new JLabel(FilmoaIcons.imageWarning()),
                 "포스터를 받지 못했어요. 포스터 없이 저장되며, 파일을 직접 골라도 돼요.", TEXT_WARNING, null));
@@ -333,7 +321,7 @@ public class TmdbSearchPanel extends JPanel {
         hint.setForeground(TEXT_SECONDARY);
         hint.setBorder(BorderFactory.createEmptyBorder(6, 8, 2, 8));
         popup.setLayout(new BorderLayout());
-        popup.setFocusable(false); // 결과를 보면서 계속 입력할 수 있게
+        popup.setFocusable(false);
         popup.setBackground(BG_WINDOW);
         popup.add(scroll, BorderLayout.CENTER);
         popup.add(hint, BorderLayout.SOUTH);
@@ -352,7 +340,6 @@ public class TmdbSearchPanel extends JPanel {
         return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
-    /** 결과 한 줄: 포스터 30×44 + 제목 (연도) / 장르. */
     private final class ResultRenderer extends JComponent implements ListCellRenderer<TmdbMovie> {
         private TmdbMovie movie;
         private boolean selected;
@@ -417,7 +404,6 @@ public class TmdbSearchPanel extends JPanel {
         }
     }
 
-    /** '찾는 중' 안내의 앰버 고리. */
     private static final class Spinner extends JLabel {
         Spinner() {
             setPreferredSize(new Dimension(14, 14));

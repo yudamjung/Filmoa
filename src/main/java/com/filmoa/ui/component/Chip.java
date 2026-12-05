@@ -26,10 +26,6 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK_MUTED;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * Figma 'Chip' 컴포넌트. 플랫폼·장르 칩은 FILTER(선택 시 검정), 정렬 칩은 SORT(선택 시 앰버).
- * 높이 28, 좌우 여백 11, 글자와 개수 사이 5. 하나만 고르게 하려면 ButtonGroup에 넣는다.
- */
 public class Chip extends JToggleButton {
 
     public enum Kind { FILTER, SORT }
@@ -61,14 +57,12 @@ public class Chip extends JToggleButton {
         addItemListener(e -> revalidate());
     }
 
-    /** 칩 옆 개수. null이면 숨긴다(장르·정렬 칩은 Show Count 끔). */
     public void setCount(Long count) {
         this.count = count;
         revalidate();
         repaint();
     }
 
-    /** 왼쪽 아이콘(상세 필터 칩). 선택 상태에서는 iconOn을 쓴다. */
     public void setIcons(Icon iconOff, Icon iconOn) {
         this.iconOff = iconOff;
         this.iconOn = iconOn;

@@ -21,7 +21,6 @@ import java.util.Map;
 
 import static com.filmoa.ui.theme.FilmoaColors.*;
 
-/** Figma 'S02 장르 편집 팝업'(JPopupMenu + JCheckBox 3열). [적용]을 눌러야 선택이 반영된다. */
 public class GenrePickerPopup extends JPopupMenu {
     // 기획서 규칙: TMDB 공식 영화 장르 19개
     public static final List<String> DEFAULT_GENRES = List.of(
@@ -108,7 +107,6 @@ public class GenrePickerPopup extends JPopupMenu {
         updateCount();
     }
 
-    /** 열 때마다 적용돼 있는 선택에서 다시 시작한다(취소한 변경은 버린다). */
     @Override
     public void show(java.awt.Component invoker, int x, int y) {
         check(applied);

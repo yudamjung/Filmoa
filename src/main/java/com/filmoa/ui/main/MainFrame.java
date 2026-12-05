@@ -29,15 +29,10 @@ import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 
-
 import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
 import static com.filmoa.ui.theme.FilmoaColors.BORDER_SUBTLE;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_ACCENT;
 
-/**
- * 메인 창(JFrame, BorderLayout). 1000×650으로 열고 최소 900×600, 크기 조절 가능, 화면 가운데에 띄운다.
- * 위: 로고 · [내 영화|통계] · 검색 · 기록 추가 / 가운데: CardLayout으로 화면 전환.
- */
 public class MainFrame extends JFrame {
 
     private static final String VIEW_MOVIES = "movies";
@@ -75,7 +70,6 @@ public class MainFrame extends JFrame {
         setMinimumSize(new Dimension(900, 600));
         setLocationRelativeTo(null);
 
-        // 시작할 때 검색창에 커서가 가지 않게 한다(플레이스홀더가 그대로 보이도록).
         myMovies.setFocusable(true);
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -85,7 +79,6 @@ public class MainFrame extends JFrame {
         });
     }
 
-    /** 저장소 내용이 화면 밖에서 바뀌었을 때(예: 데모 포스터를 TMDB에서 받아 옴) 목록과 통계를 다시 그린다. */
     public void reloadMovies() {
         myMovies.reload();
         statsPanel.refresh();
@@ -108,7 +101,6 @@ public class MainFrame extends JFrame {
         segmented.setOnChange(this::showView);
         searchField.setOnSearch(myMovies::search);
 
-        // 통계에서 검색창을 숨겨도 자리는 남겨 헤더가 다시 배치되지 않게 한다.
         JPanel searchSlot = new JPanel(new BorderLayout());
         searchSlot.setOpaque(false);
         searchSlot.setMinimumSize(searchField.getMinimumSize());
@@ -130,9 +122,8 @@ public class MainFrame extends JFrame {
         return header;
     }
 
-    /** JMenuBar + JMenu: 파일 / 보기 / 도움말. */
     private JMenuBar buildMenuBar() {
-        int shortcut = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx(); // Windows: Ctrl, macOS: ⌘
+        int shortcut = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
         JMenuBar bar = new JMenuBar();
 
         JMenu file = menu("파일");
@@ -154,7 +145,6 @@ public class MainFrame extends JFrame {
         ButtonGroup themeGroup = new ButtonGroup();
         JRadioButtonMenuItem light = radio("라이트 테마", null, () -> { });
         light.setSelected(true);
-        // TODO(다크 테마, Could): 색 토큰에 다크 값을 추가한 뒤 FlatDarkLaf로 바꾸고 화면을 다시 그린다.
         JRadioButtonMenuItem dark = radio("다크 테마", null, () -> { });
         dark.setEnabled(false);
         dark.setToolTipText("다음 버전에서 지원할 예정이에요");
@@ -198,7 +188,6 @@ public class MainFrame extends JFrame {
         item.addActionListener(e -> action.run());
     }
 
-    /** 0 = 내 영화, 1 = 통계. 세그먼트·메뉴 어느 쪽에서 바꿔도 둘 다 맞춘다. */
     private void showView(int index) {
         views.show(viewPanel, index == 0 ? VIEW_MOVIES : VIEW_STATS);
         segmented.setSelectedIndex(index);

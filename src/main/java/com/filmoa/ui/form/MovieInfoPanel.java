@@ -33,7 +33,6 @@ import java.util.Set;
 
 import static com.filmoa.ui.theme.FilmoaColors.*;
 
-/** S02 '영화 정보' 열: TMDB 검색(키가 있을 때) · 포스터 · 제목 · 개봉 연도 · 장르. */
 public class MovieInfoPanel extends JPanel {
 
     private final JTextField titleField = new JTextField();
@@ -204,7 +203,6 @@ public class MovieInfoPanel extends JPanel {
             try {
                 year = Integer.parseInt(yearText);
             } catch (NumberFormatException ignored) {
-                // RecordValidator가 먼저 걸러 낸다
             }
         }
         return new MovieDraft(titleField.getText().strip(), year, genrePopup.getSelectedGenres(), posterPath, tmdbId);

@@ -8,10 +8,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 
-/**
- * 검색·필터·정렬 규칙. 지금은 메모리에서 처리하지만, 같은 규칙을 SQL WHERE/ORDER BY로 옮길 수 있게 한곳에 모았다.
- * TODO(MySQL): 기록이 많아지면 이 조건을 MovieRepository 쿼리(WHERE title LIKE ? ... ORDER BY ...)로 내려 보낸다.
- */
 public final class MovieQuery {
 
     private static final Collator KOREAN = Collator.getInstance(Locale.KOREAN);

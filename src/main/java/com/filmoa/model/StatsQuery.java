@@ -12,17 +12,13 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * S04 연도별 통계 계산. 모두 관람일 기준이다.
- * TODO(MySQL): 기록이 많아지면 같은 집계를 SQL(GROUP BY watched_on / platform)로 옮긴다.
- */
+/** 연도별 통계. 모두 관람일 기준이다. */
 public final class StatsQuery {
 
-    /** 올해의 베스트 한 줄. rating은 그해 마지막 관람의 별점. */
+    /** 올해의 베스트 한 줄. rating은 그해 관람 중 별점을 남긴 가장 최근 관람의 별점. */
     public record Best(Movie movie, double rating) {
     }
 
-    /** 잔디 한 칸(하루). */
     public record Day(LocalDate date, List<Movie> movies) {
         public int count() {
             return movies.size();

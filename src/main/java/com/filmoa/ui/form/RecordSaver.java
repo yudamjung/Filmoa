@@ -27,7 +27,6 @@ final class RecordSaver {
     private RecordSaver() {
     }
 
-    /** 저장한(또는 관람을 더한) 작품 ID. 취소해서 아무것도 저장하지 않았으면 비어 있다. */
     static OptionalLong save(MovieRepository repo, MovieDraft movie, ViewingDraft viewing,
                              Function<Duplicate, Choice> ask) {
         Optional<Duplicate> duplicate = findDuplicate(repo, movie);

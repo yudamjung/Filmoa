@@ -35,12 +35,9 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 import static com.filmoa.ui.theme.FilmoaColors.hex;
 
-/**
- * '상세 필터' 패널(보기/숨기기는 setVisible). 장르(내 기록에 있는 장르만, 하나 선택) · 최소 별점 · 관람 연도 · 조건 초기화.
- */
+/** 장르는 내 기록에 있는 장르 중 하나만 고른다. */
 class DetailFilterPanel extends RoundedPanel {
 
-    /** 바뀐 필터를 MyMoviesPanel에 알린다. 함수는 '지금 필터 → 새 필터'. */
     interface Listener {
         void onChange(UnaryOperator<MovieFilter> change);
     }
@@ -59,7 +56,6 @@ class DetailFilterPanel extends RoundedPanel {
         setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
         genreChips.setOpaque(false);
-        // 칩이 많아도 오른쪽 입력 칸(150·130)을 밀어내지 않도록, 장르 칸은 남는 폭을 받아 줄바꿈한다.
         JPanel genreColumn = new JPanel() {
             @Override
             public Dimension getPreferredSize() {
@@ -123,7 +119,6 @@ class DetailFilterPanel extends RoundedPanel {
         add(reset, c);
     }
 
-    /** 장르 칩과 연도 목록을 내 기록에 맞춰 다시 만들고, 현재 필터를 반영한다. */
     void update(Map<String, Long> genreCounts, long total, List<Integer> years, MovieFilter filter) {
         updating = true;
         try {

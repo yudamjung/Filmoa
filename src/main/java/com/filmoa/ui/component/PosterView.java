@@ -29,13 +29,6 @@ import static com.filmoa.ui.theme.FilmoaColors.TEXT_LABEL;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_TERTIARY;
 
-/**
- * 카드의 포스터 칸(2:3, 모서리 8).
- * - 포스터 있음: TMDB 이미지를 꽉 채워 그린다. 받는 중이거나 실패하면 자리 색 + 제목.
- * - 포스터 없음: 점선 테두리 + 필름 아이콘 + '포스터 없음'.
- * - 선택됨: 앰버 링 2px.
- * 크기 종류: CARD(메인 카드), DETAIL(S03 84×122, 포스터 없음일 때 제목도 표시), THUMB(S04 베스트 26×34, 글자 없음).
- */
 public class PosterView extends JComponent {
 
     public enum Style { CARD, DETAIL, THUMB, FORM }
@@ -46,7 +39,6 @@ public class PosterView extends JComponent {
     private final Color placeholder;
     private final Icon filmIcon = FilmoaIcons.film();
     private BufferedImage image;
-    /** 화면 픽셀 크기로 미리 줄이고 모서리까지 깎아 둔 포스터. 스크롤할 때마다 원본을 다시 줄이면 느리다. */
     private BufferedImage scaled;
     private boolean selected;
 
@@ -74,7 +66,7 @@ public class PosterView extends JComponent {
                     image = loaded;
                     scaled = null;
                     repaint();
-                }, () -> { /* 실패하면 자리 색 그대로. 경고 안내는 상세 화면(S03)에서 보여 준다. */ });
+                }, () -> { });
             }
         }
     }
@@ -101,7 +93,6 @@ public class PosterView extends JComponent {
             Shape shape = new RoundRectangle2D.Float(0, 0, w, h, arc, arc);
             Shape unclipped = g2.getClip();
             if (selected) {
-                // 포스터 가장자리를 링 밑에 숨긴다. 같은 외곽선에 겹쳐 그리면 모서리·가장자리로 포스터가 비어져 나온다.
                 g2.clip(inset(w, h, 1));
             }
 
@@ -131,7 +122,6 @@ public class PosterView extends JComponent {
         }
     }
 
-    /** 칸 외곽선에서 d만큼 안쪽으로 들어온, 모서리가 같은 중심을 갖는 둥근 사각형. */
     private Shape inset(int w, int h, int d) {
         return new RoundRectangle2D.Float(d, d, w - 2 * d, h - 2 * d, arc - 2 * d, arc - 2 * d);
     }
@@ -188,10 +178,6 @@ public class PosterView extends JComponent {
         return text.substring(0, end) + ellipsis;
     }
 
-    /**
-     * 미리 줄여 둔 포스터를 1:1 픽셀로 그린다. HiDPI(2배)에서도 선명하도록 화면 배율만큼 크게 만들어 둔다.
-     * 칸 크기나 배율이 바뀔 때만 다시 만든다.
-     */
     private void drawScaled(Graphics2D g2, int w, int h) {
         AffineTransform tx = g2.getTransform();
         int pw = (int) Math.ceil(w * tx.getScaleX());
@@ -206,13 +192,11 @@ public class PosterView extends JComponent {
             g2.drawImage(scaled, 0, 0, null);
             return;
         }
-        // 배율을 떼고 화면 픽셀 좌표에 그대로 찍는다(다시 늘이거나 줄이지 않음)
         g2.setTransform(new AffineTransform(1, 0, 0, 1, tx.getTranslateX(), tx.getTranslateY()));
         g2.drawImage(scaled, 0, 0, null);
         g2.setTransform(tx);
     }
 
-    /** 칸을 꽉 채우도록(cover) 가운데를 기준으로 잘라 줄이고, 둥근 모서리 밖은 투명하게 만든다. */
     static BufferedImage renderCover(BufferedImage source, int w, int h, double arc) {
         BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = out.createGraphics();

@@ -34,7 +34,7 @@ class MainFrameHeaderTest {
             FlatLightLaf.setup();
             MainFrame frame = new MainFrame(new SampleMovieRepository(true));
             try {
-                frame.pack(); // 화면에 띄우지 않고 배치만 한다
+                frame.pack();
                 Container header = (Container) ((BorderLayout) frame.getContentPane().getLayout())
                         .getLayoutComponent(BorderLayout.NORTH);
                 SearchField search = find(header, SearchField.class);
@@ -66,7 +66,7 @@ class MainFrameHeaderTest {
         frame.validate();
         List<Rectangle> result = new ArrayList<>();
         result.add(header.getBounds());
-        result.add(find(header, JLabel.class).getBounds()); // 로고
+        result.add(find(header, JLabel.class).getBounds());
         result.add(find(header, SegmentedControl.class).getBounds());
         result.add(find(header, FilmoaButton.class).getBounds());
         return result;
