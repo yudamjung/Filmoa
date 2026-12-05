@@ -4,6 +4,7 @@ import com.filmoa.ui.component.FilmoaButton;
 import com.filmoa.ui.component.RoundedPanel;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.formdev.flatlaf.FlatClientProperties;
+import com.filmoa.ui.theme.FilmoaTheme;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -73,7 +74,7 @@ final class FormUi {
     static void input(JTextField field, String placeholder) {
         field.setFont(FilmoaFonts.body());
         field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
-        field.putClientProperty(FlatClientProperties.STYLE, "arc:8; placeholderForeground:" + hex(TEXT_PLACEHOLDER));
+        FilmoaTheme.style(field, () -> "arc:8; placeholderForeground:" + hex(TEXT_PLACEHOLDER));
         field.setPreferredSize(new Dimension(80, 32));
     }
 

@@ -1,6 +1,7 @@
 package com.filmoa.ui.form;
 
 import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.TestMovies;
 import com.filmoa.model.Platform;
 import com.filmoa.ui.DialogDriver;
 import com.filmoa.ui.DialogDriver.Step;
@@ -24,7 +25,7 @@ class AddRecordDialogTest {
     @Test
     void sameMovieCanBeAddedAsAnotherViewingFromThePopup() throws Exception {
         assumeFalse(GraphicsEnvironment.isHeadless());
-        SampleMovieRepository repo = new SampleMovieRepository(true);
+        SampleMovieRepository repo = TestMovies.repository();
         SwingUtilities.invokeAndWait(() -> {
             FilmoaFonts.load();
             FlatLightLaf.setup();

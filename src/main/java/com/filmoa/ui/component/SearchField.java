@@ -3,6 +3,7 @@ package com.filmoa.ui.component;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.filmoa.ui.theme.FilmoaIcons;
 import com.formdev.flatlaf.FlatClientProperties;
+import com.filmoa.ui.theme.FilmoaTheme;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -39,7 +40,7 @@ public class SearchField extends RoundedPanel {
         field.setBorder(BorderFactory.createEmptyBorder());
         field.setOpaque(false);
         field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
-        field.putClientProperty(FlatClientProperties.STYLE,
+        FilmoaTheme.style(field, () ->
                 "placeholderForeground:" + hex(TEXT_PLACEHOLDER) + "; focusedBackground:" + hex(BG_CONTROL));
         field.addActionListener(e -> onSearch.accept(field.getText()));
         field.getDocument().addDocumentListener(new DocumentListener() {

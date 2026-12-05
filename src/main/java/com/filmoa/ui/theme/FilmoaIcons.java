@@ -2,8 +2,6 @@ package com.filmoa.ui.theme;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 
-import java.awt.Color;
-
 public final class FilmoaIcons {
 
     private static final String DIR = "com/filmoa/icons/";
@@ -43,7 +41,7 @@ public final class FilmoaIcons {
 
     public static FlatSVGIcon filterOnDark() {
         FlatSVGIcon icon = filter();
-        icon.setColorFilter(new FlatSVGIcon.ColorFilter(color -> Color.WHITE));
+        icon.setColorFilter(new FlatSVGIcon.ColorFilter(color -> FilmoaColors.TEXT_ON_INVERSE));
         return icon;
     }
 

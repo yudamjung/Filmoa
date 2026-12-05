@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.function.IntConsumer;
 
 import static com.filmoa.ui.theme.FilmoaColors.BG_CONTROL;
-import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
+import static com.filmoa.ui.theme.FilmoaColors.BG_RAISED;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_LABEL;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 
@@ -85,7 +85,7 @@ public class SegmentedControl extends RoundedPanel {
                 if (on) {
                     g2.setColor(new Color(0, 0, 0, 30));
                     g2.fill(new RoundRectangle2D.Float(0, 1, getWidth(), getHeight() - 1, 14, 14));
-                    g2.setColor(BG_WINDOW);
+                    g2.setColor(BG_RAISED);
                     g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight() - 1, 14, 14));
                 }
                 g2.setFont(on ? FilmoaFonts.bodyStrong() : FilmoaFonts.body());

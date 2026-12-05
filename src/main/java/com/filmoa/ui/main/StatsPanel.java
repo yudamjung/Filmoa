@@ -15,7 +15,7 @@ import com.filmoa.ui.stats.BarChartPanel;
 import com.filmoa.ui.stats.HeatmapPanel;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.filmoa.ui.theme.FilmoaIcons;
-import com.formdev.flatlaf.FlatClientProperties;
+import com.filmoa.ui.theme.FilmoaTheme;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -146,8 +146,8 @@ class StatsPanel extends JPanel {
         yearCombo.setFont(FilmoaFonts.body());
         yearCombo.setForeground(TEXT_PRIMARY);
         yearCombo.setFocusable(false);
-        yearCombo.putClientProperty(FlatClientProperties.STYLE,
-                "arc:8; background:#FFFFFF; buttonBackground:#FFFFFF; buttonArrowColor:" + hex(TEXT_SECONDARY)
+        FilmoaTheme.style(yearCombo, () ->
+                "arc:8; background:" + hex(BG_WINDOW) + "; buttonBackground:" + hex(BG_WINDOW) + "; buttonArrowColor:" + hex(TEXT_SECONDARY)
                         + "; borderColor:" + hex(BORDER_DEFAULT) + "; padding:0,4,0,4;");
         yearCombo.setRenderer((list, value, index, selected, focused) -> {
             JLabel cell = new JLabel(value == null ? "" : value + "년");

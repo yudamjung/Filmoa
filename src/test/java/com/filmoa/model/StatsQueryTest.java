@@ -1,6 +1,7 @@
 package com.filmoa.model;
 
 import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.TestMovies;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -11,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StatsQueryTest {
 
-    private final SampleMovieRepository repository = new SampleMovieRepository();
+    private final SampleMovieRepository repository = TestMovies.repository();
     private final List<Movie> movies = repository.findAll();
     private final List<Viewing> viewings = repository.findAllViewings();
 

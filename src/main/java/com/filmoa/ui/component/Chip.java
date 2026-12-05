@@ -21,8 +21,8 @@ import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
 import static com.filmoa.ui.theme.FilmoaColors.BORDER_ACCENT;
 import static com.filmoa.ui.theme.FilmoaColors.BORDER_DEFAULT;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_ACCENT_STRONG;
-import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK;
-import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_DARK_MUTED;
+import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_INVERSE;
+import static com.filmoa.ui.theme.FilmoaColors.TEXT_ON_INVERSE_MUTED;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
@@ -117,8 +117,8 @@ public class Chip extends JToggleButton {
             if (on && kind == Kind.FILTER) {
                 background = BG_INVERSE;
                 border = BG_INVERSE;
-                text = TEXT_ON_DARK;
-                countColor = TEXT_ON_DARK_MUTED;
+                text = TEXT_ON_INVERSE;
+                countColor = TEXT_ON_INVERSE_MUTED;
             } else if (on) {
                 background = BG_ACCENT_SUBTLE;
                 border = BORDER_ACCENT;

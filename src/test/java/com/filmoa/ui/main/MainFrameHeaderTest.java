@@ -1,6 +1,6 @@
 package com.filmoa.ui.main;
 
-import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.TestMovies;
 import com.filmoa.ui.component.FilmoaButton;
 import com.filmoa.ui.component.SearchField;
 import com.filmoa.ui.component.SegmentedControl;
@@ -32,7 +32,7 @@ class MainFrameHeaderTest {
         SwingUtilities.invokeAndWait(() -> {
             FilmoaFonts.load();
             FlatLightLaf.setup();
-            MainFrame frame = new MainFrame(new SampleMovieRepository(true));
+            MainFrame frame = new MainFrame(TestMovies.repository());
             try {
                 frame.pack();
                 Container header = (Container) ((BorderLayout) frame.getContentPane().getLayout())

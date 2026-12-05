@@ -7,6 +7,7 @@ import com.filmoa.ui.component.SearchField;
 import com.filmoa.ui.component.SegmentedControl;
 import com.filmoa.ui.theme.FilmoaFonts;
 import com.filmoa.ui.theme.FilmoaIcons;
+import com.filmoa.ui.theme.FilmoaTheme;
 import com.filmoa.ui.form.AddRecordDialog;
 
 import javax.swing.BorderFactory;
@@ -29,6 +30,7 @@ import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 
+import static com.filmoa.ui.theme.FilmoaColors.BG_MENUBAR;
 import static com.filmoa.ui.theme.FilmoaColors.BG_WINDOW;
 import static com.filmoa.ui.theme.FilmoaColors.BORDER_SUBTLE;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_ACCENT;
@@ -125,6 +127,8 @@ public class MainFrame extends JFrame {
     private JMenuBar buildMenuBar() {
         int shortcut = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
         JMenuBar bar = new JMenuBar();
+        bar.setOpaque(true);
+        bar.setBackground(BG_MENUBAR);
 
         JMenu file = menu("파일");
         file.add(item("기록 추가", KeyStroke.getKeyStroke(KeyEvent.VK_N, shortcut), this::openAddRecord));
@@ -143,11 +147,9 @@ public class MainFrame extends JFrame {
         view.add(statsMenuItem);
         view.addSeparator();
         ButtonGroup themeGroup = new ButtonGroup();
-        JRadioButtonMenuItem light = radio("라이트 테마", null, () -> { });
-        light.setSelected(true);
-        JRadioButtonMenuItem dark = radio("다크 테마", null, () -> { });
-        dark.setEnabled(false);
-        dark.setToolTipText("다음 버전에서 지원할 예정이에요");
+        JRadioButtonMenuItem light = radio("라이트 테마", null, () -> FilmoaTheme.switchTo(FilmoaTheme.Mode.LIGHT));
+        JRadioButtonMenuItem dark = radio("다크 테마", null, () -> FilmoaTheme.switchTo(FilmoaTheme.Mode.DARK));
+        (FilmoaTheme.current() == FilmoaTheme.Mode.DARK ? dark : light).setSelected(true);
         themeGroup.add(light);
         themeGroup.add(dark);
         view.add(light);

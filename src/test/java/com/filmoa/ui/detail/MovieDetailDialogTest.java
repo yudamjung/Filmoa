@@ -1,6 +1,7 @@
 package com.filmoa.ui.detail;
 
 import com.filmoa.data.SampleMovieRepository;
+import com.filmoa.data.TestMovies;
 import com.filmoa.model.Platform;
 import com.filmoa.ui.DialogDriver;
 import com.filmoa.ui.DialogDriver.Step;
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 class MovieDetailDialogTest {
 
-    private final SampleMovieRepository repo = new SampleMovieRepository(true);
+    private final SampleMovieRepository repo = TestMovies.repository();
 
     private void onDetail(Consumer<MovieDetailDialog> body) throws Exception {
         assumeFalse(GraphicsEnvironment.isHeadless());
@@ -98,12 +99,13 @@ class MovieDetailDialogTest {
     @Test
     void lostConnectionShowsPopupInsteadOfOpeningDetail() throws Exception {
         assumeFalse(GraphicsEnvironment.isHeadless());
-        SampleMovieRepository broken = new SampleMovieRepository(true) {
+        SampleMovieRepository broken = new SampleMovieRepository() {
             @Override
             public java.util.Optional<com.filmoa.model.Movie> findById(long id) {
                 throw new com.filmoa.data.DataAccessException("connection lost");
             }
         };
+        TestMovies.fill(broken);
         SwingUtilities.invokeAndWait(() -> {
             FilmoaFonts.load();
             FlatLightLaf.setup();
