@@ -475,6 +475,7 @@ public class JdbcMovieRepository implements MovieRepository {
                 .sorted(Comparator.comparing(Viewing::watchedOn).reversed())
                 .toList();
         Viewing latest = sorted.getFirst();
+        List<Movie.Watch> watches = sorted.stream().map(v -> new Movie.Watch(v.watchedOn(), v.rating())).toList();
         Set<Platform> platforms = EnumSet.noneOf(Platform.class);
         for (Viewing v : sorted) {
             platforms.add(v.platform());
@@ -486,10 +487,11 @@ public class JdbcMovieRepository implements MovieRepository {
                 row.releaseYear(),
                 List.copyOf(genres),
                 latest.watchedOn(),
-                latest.rating(),
+                Movie.representativeRating(watches),
                 platforms,
                 sorted.size(),
-                row.posterPath()
+                row.posterPath(),
+                watches
         );
     }
 

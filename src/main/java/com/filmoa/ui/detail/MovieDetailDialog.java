@@ -170,7 +170,7 @@ public class MovieDetailDialog extends JDialog {
             ratingRow.add(label("별점 없음", FilmoaFonts.body(), TEXT_SECONDARY));
         }
         ratingRow.add(Box.createHorizontalStrut(8));
-        ratingRow.add(label("대표 별점 · 최근 관람 기준 · 관람 " + movie.watchCount() + "회",
+        ratingRow.add(label("대표 별점 · 최근 별점 기준 · 관람 " + movie.watchCount() + "회",
                 FilmoaFonts.caption(), TEXT_SECONDARY));
 
         for (JComponent c : new JComponent[]{title, meta, ratingRow}) {
