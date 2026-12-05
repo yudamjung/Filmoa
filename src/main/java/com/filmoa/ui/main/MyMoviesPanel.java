@@ -1,5 +1,6 @@
 package com.filmoa.ui.main;
 
+import com.filmoa.data.DataAccessException;
 import com.filmoa.data.MovieRepository;
 import com.filmoa.model.Movie;
 import com.filmoa.model.MovieFilter;
@@ -53,10 +54,6 @@ import static com.filmoa.ui.theme.FilmoaColors.BORDER_SUBTLE;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_PRIMARY;
 import static com.filmoa.ui.theme.FilmoaColors.TEXT_SECONDARY;
 
-/**
- * S01 내 영화. 플랫폼 칩 · 정렬 칩 · 상세 필터 · 연도별 포스터 그리드 · 하단 상태 바.
- * 빈 상태는 두 가지: 첫 실행(기록 0편, 칩 줄 숨김)과 결과 없음(조건 초기화 버튼).
- */
 public class MyMoviesPanel extends JPanel {
 
     private static final int COLUMNS = 6;
@@ -74,7 +71,6 @@ public class MyMoviesPanel extends JPanel {
     private boolean detailFilterOpen;
     private final List<MovieCard> cards = new ArrayList<>();
 
-    // 칩 줄
     private final JPanel chipRows = new JPanel();
     private final Chip allPlatformsChip = new Chip("전체", Chip.Kind.FILTER, 0L);
     private final Map<Platform, Chip> platformChips = new EnumMap<>(Platform.class);
@@ -83,13 +79,11 @@ public class MyMoviesPanel extends JPanel {
     private final DetailFilterPanel detailFilterPanel;
     private final Component detailFilterGap = Box.createVerticalStrut(4);
 
-    // 본문
     private final CardLayout bodyCards = new CardLayout();
     private final JPanel body = new JPanel(bodyCards);
     private final ContentPanel content = new ContentPanel();
     private final EmptyStatePanel emptyState = new EmptyStatePanel();
 
-    // 하단 상태 바
     private final JLabel statusLabel = new JLabel();
     private final FilmoaButton detailButton = new FilmoaButton("상세", FilmoaButton.Kind.SECONDARY);
     private final FilmoaButton editButton = new FilmoaButton("수정", FilmoaButton.Kind.SECONDARY,
@@ -112,20 +106,21 @@ public class MyMoviesPanel extends JPanel {
         reload();
     }
 
-    /** '조건 초기화'로 검색어까지 지웠을 때 상단 검색창도 비우도록 알린다. */
     public void setOnQueryCleared(Runnable onQueryCleared) {
         this.onQueryCleared = onQueryCleared;
     }
 
-    /** 상단 검색창에서 Enter. */
     public void search(String query) {
         changeFilter(f -> f.withQuery(query));
     }
 
-    /** 저장소에서 다시 읽는다(기록 추가·수정·삭제 후). */
     public void reload() {
-        // TODO(MySQL): DB 조회는 SwingWorker로 옮겨 EDT를 막지 않게 하고, 실패하면 오류 배너를 보여 준다.
-        allMovies = repository.findAll();
+        try {
+            allMovies = repository.findAll();
+        } catch (DataAccessException e) {
+            Popups.connectionLost(this);
+            return;
+        }
         // 장르가 TMDB 값으로 바뀌어 선택한 장르가 없어졌으면 장르 필터를 푼다.
         if (filter.genre() != null && !MovieQuery.countByGenre(allMovies).containsKey(filter.genre())) {
             filter = filter.withGenre(null);
@@ -133,13 +128,10 @@ public class MyMoviesPanel extends JPanel {
         refresh();
     }
 
-    // ---------------------------------------------------------------- 구성
-
     private JComponent buildChipRows() {
         chipRows.setOpaque(false);
         chipRows.setLayout(new BoxLayout(chipRows, BoxLayout.Y_AXIS));
 
-        // 플랫폼 칩 줄 (JPanel FlowLayout, 하나만 선택)
         JPanel platformRow = row(44, 0);
         platformRow.add(rowLabel("플랫폼"));
         platformRow.add(Box.createHorizontalStrut(10));
@@ -153,7 +145,6 @@ public class MyMoviesPanel extends JPanel {
         }
         platformRow.add(Box.createHorizontalGlue());
 
-        // 정렬 칩 줄 + 상세 필터
         JPanel sortRow = row(40, 4);
         sortRow.add(rowLabel("정렬"));
         sortRow.add(Box.createHorizontalStrut(10));
@@ -221,7 +212,7 @@ public class MyMoviesPanel extends JPanel {
         content.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                select(null); // 빈 곳을 누르면 선택 해제
+                select(null);
             }
         });
 
@@ -263,8 +254,6 @@ public class MyMoviesPanel extends JPanel {
         return footer;
     }
 
-    // ---------------------------------------------------------------- 상태 변경
-
     private void changeFilter(UnaryOperator<MovieFilter> change) {
         filter = change.apply(filter);
         refresh();
@@ -292,7 +281,7 @@ public class MyMoviesPanel extends JPanel {
         }
 
         updateChips(total);
-        chipRows.setVisible(total > 0); // 첫 실행에서는 칩 줄을 숨긴다
+        chipRows.setVisible(total > 0);
 
         if (total == 0) {
             showFirstRunEmpty();
@@ -395,7 +384,6 @@ public class MyMoviesPanel extends JPanel {
             cards.add(card); // 여러 해에 본 작품은 카드가 구역마다 하나씩 있다
             grid.add(card);
         }
-        // 폭이 바뀌면 카드 높이(포스터 2:3)도 바뀌므로 다시 배치한다.
         grid.addComponentListener(new ComponentAdapter() {
             private int lastWidth = -1;
 
@@ -415,8 +403,6 @@ public class MyMoviesPanel extends JPanel {
         cards.forEach(card -> card.setSelected(movie != null && card.movie().id() == movie.id()));
         updateFooter(allMovies.size(), -1);
     }
-
-    // ---------------------------------------------------------------- 하단 상태 바
 
     private void updateFooter(long total, int visibleCount) {
         boolean hasSelection = selected != null;
@@ -448,7 +434,6 @@ public class MyMoviesPanel extends JPanel {
         return "영화 " + count + "편 · " + sort.label();
     }
 
-    /** "‘결심’ 검색 · 로맨스 · 3.5점 이상"처럼 지금 조건을 사람이 읽는 말로. */
     private List<String> conditionParts(boolean forEmptyState) {
         List<String> parts = new ArrayList<>();
         if (filter.query() != null) {
@@ -469,14 +454,12 @@ public class MyMoviesPanel extends JPanel {
         return parts;
     }
 
-    // ---------------------------------------------------------------- 다른 화면으로
-
     private void openDetail(Movie movie) {
         if (movie == null) {
             return;
         }
         if (MovieDetailDialog.open(this, repository, movie.id())) {
-            reload(); // 상세에서 지우거나 고쳤으면 목록을 다시 그린다
+            reload();
         }
     }
 
@@ -499,9 +482,6 @@ public class MyMoviesPanel extends JPanel {
         }
     }
 
-    // ---------------------------------------------------------------- 보조 클래스
-
-    /** 세로 BoxLayout 안에서 남는 높이를 가져가지 않는 패널. */
     private static final class FixedHeightPanel extends JPanel {
         FixedHeightPanel(java.awt.LayoutManager layout) {
             super(layout);
@@ -515,7 +495,6 @@ public class MyMoviesPanel extends JPanel {
         }
     }
 
-    /** 스크롤 영역 본문. 폭은 창에 맞추고, 내용이 짧으면 아래 빈 곳까지 채워 클릭을 받는다. */
     private static final class ContentPanel extends JPanel implements Scrollable {
 
         @Override
