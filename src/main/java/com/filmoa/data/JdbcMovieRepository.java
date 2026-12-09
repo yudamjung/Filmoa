@@ -210,7 +210,8 @@ public class JdbcMovieRepository implements MovieRepository {
 
                 conn.commit();
                 return movieId;
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
+                // 트랜잭션 중 어떤 예외든 먼저 되돌린다. 그냥 두면 finally의 setAutoCommit(true)가 반쯤 쓴 내용을 commit한다.
                 conn.rollback();
                 throw e;
             } finally {
@@ -240,7 +241,8 @@ public class JdbcMovieRepository implements MovieRepository {
 
                 replaceMovieGenres(conn, movieId, movie.genres());
                 conn.commit();
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
+                // 트랜잭션 중 어떤 예외든 먼저 되돌린다. 그냥 두면 finally의 setAutoCommit(true)가 반쯤 쓴 내용을 commit한다.
                 conn.rollback();
                 throw e;
             } finally {
