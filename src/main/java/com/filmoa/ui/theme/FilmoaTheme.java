@@ -4,7 +4,6 @@ import com.formdev.flatlaf.FlatClientProperties;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
-import com.formdev.flatlaf.extras.FlatAnimatedLafChange;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 
 import javax.swing.JComponent;
@@ -84,13 +83,12 @@ public final class FilmoaTheme {
         if (mode == current()) {
             return;
         }
-        FlatAnimatedLafChange.showSnapshot();
+        // 전환 애니메이션은 쓰지 않는다. macOS에서 애니메이션용 스냅샷 이미지에 Pretendard 글자가 깨져 그려진다.
         install(mode);
         for (Window window : Window.getWindows()) {
             restyle(window);
         }
         FlatLaf.updateUI();
-        FlatAnimatedLafChange.hideSnapshotWithAnimation();
     }
 
     public static void style(JComponent component, Supplier<String> style) {
