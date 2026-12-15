@@ -41,8 +41,8 @@
 JDK 25가 필요합니다. Gradle은 래퍼(`./gradlew`)를 쓰므로 따로 설치하지 않아도 됩니다.
 
 ```bash
-git clone https://github.com/yudamjung/JAVA_Final_Project.git
-cd JAVA_Final_Project
+git clone https://github.com/yudamjung/Filmoa.git
+cd Filmoa
 cp .env.example .env   # TMDB 키·DB 접속 정보 채우기 (아래 "키·접속 정보 넣기")
 ./gradlew run
 ```
